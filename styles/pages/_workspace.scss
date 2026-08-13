@@ -1,0 +1,72 @@
+/* ── Team Stores Workspace — tokens & base (scoped: <html class="ts-workspace">;
+     from the original <style> block shared by "Team Stores Workspace.dc.html" and
+     "Team Stores Workspace - Third Party Integration.dc.html").
+     Shared resets (box-sizing, html/body margin, thumbnail hider) live in
+     _global.scss. ─────────────────────────────────────────────────────────── */
+
+.ts-workspace {
+  --ink: #0e0e10;
+  --ink-2: #1a1a1d;
+  --muted: #6b6b72;
+  --muted-2: #9a9aa1;
+  --line: #e5e5e9;
+  --line-2: #ececf0;
+  --bg: #ffffff;
+  --bg-soft: #f7f7f8;
+  --bg-soft-2: #f1f1f3;
+  --accent: #e1251b;
+  --accent-ink: #b81d14;
+  --ok: #1f9d55;
+  --ok-soft: #e7f5ed;
+  --blue: #2563eb;
+  --focus: rgba(225, 37, 27, 0.18);
+  --radius: 6px;
+  --shadow-card: 0 1px 2px rgba(20, 20, 30, 0.04);
+}
+
+.ts-workspace,
+.ts-workspace body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ts-workspace {
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  &::-webkit-scrollbar,
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  &::-webkit-scrollbar-thumb,
+  ::-webkit-scrollbar-thumb {
+    background: #d8d8de;
+    border-radius: 10px;
+    border: 2px solid #fff;
+  }
+
+  &::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

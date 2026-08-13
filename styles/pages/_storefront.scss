@@ -1,0 +1,11 @@
+/* ── Team Store Storefront — base (scoped: <html class="ts-storefront">;
+     from the original <style> block in "Team Store Storefront.dc.html").
+     Shared resets (html/body margin, thumbnail hider) live in _global.scss.
+     Deliberately NO global box-sizing reset — the original page had none
+     (the storefront app scopes border-box under `.sf-scope` itself). ──────── */
+
+.ts-storefront,
+.ts-storefront body {
+  height: 100%;
+  background: #e9eaee;
+}

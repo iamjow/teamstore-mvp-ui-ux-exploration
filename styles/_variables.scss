@@ -1,0 +1,58 @@
+/* ── design tokens ───────────────────────────────────────────────────────── */
+// Neutral scale (zinc)
+$zinc-950: #09090b; // primary ink / dark surfaces
+$zinc-900: #18181b;
+$zinc-600: #52525b; // muted body text
+$zinc-500: #71717a; // soft text / icons
+$zinc-400: #a1a1aa; // faint text / labels
+$zinc-300: #d4d4d8; // input borders
+$zinc-200: #e4e4e7; // dividers / hairlines
+$zinc-100: #f4f4f5; // subtle surfaces
+$zinc-50: #fafafa; // section surfaces
+$white: #fff;
+
+// Accents
+$red: #dc2626; // brand red
+$green: #16a34a; // success
+$green-deep: #1f9d55; // success badges
+
+// Semantic aliases
+$ink-alt: #0e0e10; // header / brand text
+$border-card: #ececee; // card outlines
+$border-hairline: #f1f1f3; // list separators
+
+// Shared metrics
+$radius-btn: 8px;
+$radius-card: 11px;
+$radius-pill: 999px;
+
+$font-stack: "Gotham", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  Arial, sans-serif;
+
+// ── storefront app (SF) tokens — used by pages/_storefront-app.scss ──────
+$sf-body: "Inter", system-ui, sans-serif;
+$sf-cancel: #b81d14;
+$sf-cancel-bg: #fbe3e1;
+$sf-covered: #197a47;
+$sf-covered-bg: #e3f4ea;
+$sf-display: "Archivo", system-ui, sans-serif;
+$sf-ink: #0e0e10;
+$sf-line: #e7e7eb;
+$sf-line2: #f0f0f2;
+$sf-mono: "JetBrains Mono", ui-monospace, monospace;
+$sf-muted: #6b6b72;
+$sf-muted2: #9a9aa1;
+$sf-navy: #1d2b4d;
+$sf-navy-soft: #eef1f8;
+$sf-radius: 14px;
+$sf-red: #e1251b;
+$sf-required: #9a5b06;
+$sf-required-bg: #fde6cf;
+$sf-shadow: 0 1px 2px rgba(16,16,20,.05);
+$sf-shadow-card: 0 4px 18px rgba(16,16,20,.07);
+$sf-shadow-pop: 0 24px 60px rgba(16,16,20,.22);
+$sf-shadow-up: 0 -6px 20px rgba(16,16,20,.07);
+$sf-soft: #f6f6f7;
+$sf-soft2: #efeff1;
+$sf-supplied: #1d4ed8;
+$sf-supplied-bg: #dde7fe;

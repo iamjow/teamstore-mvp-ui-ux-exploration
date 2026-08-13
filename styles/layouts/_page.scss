@@ -1,0 +1,9 @@
+@use "../variables" as *;
+
+/* ── page wrapper ────────────────────────────────────────────────────────── */
+
+.tsl-page {
+  width: 100%;
+  background: $white;
+  overflow-x: hidden;
+}

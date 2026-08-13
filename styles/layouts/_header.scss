@@ -1,0 +1,63 @@
+@use "../variables" as *;
+@use "../mixins" as *;
+
+/* ── top bar ─────────────────────────────────────────────────────────────── */
+
+.tsl-header {
+  @include flex-between;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 92px;
+  padding: 0 40px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e8e8ec;
+}
+
+.tsl-brand {
+  @include inline-flex-row(20px);
+  text-decoration: none;
+  color: $ink-alt;
+}
+
+.tsl-brand-logo {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+.tsl-vdivider {
+  width: 1px;
+  height: 28px;
+  background: $zinc-200;
+}
+
+.tsl-brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.tsl-account {
+  @include inline-flex-row(12px);
+  text-decoration: none;
+  color: $ink-alt;
+}
+
+.tsl-account-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.tsl-signin {
+  @include inline-flex-row(12px);
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  color: $ink-alt;
+  font-family: inherit;
+  cursor: pointer;
+}

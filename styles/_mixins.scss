@@ -1,0 +1,86 @@
+@use "variables" as *;
+
+/* ── mixins ──────────────────────────────────────────────────────────────── */
+
+@mixin flex-center($display: flex) {
+  display: $display;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin inline-flex-row($gap) {
+  display: inline-flex;
+  align-items: center;
+  gap: $gap;
+}
+
+@mixin flex-row($gap: null) {
+  display: flex;
+  align-items: center;
+  @if $gap {
+    gap: $gap;
+  }
+}
+
+@mixin absolute-fill {
+  position: absolute;
+  inset: 0;
+}
+
+// White card with the standard outline
+@mixin panel($radius: $radius-card, $padding: 16px) {
+  background: $white;
+  border: 1px solid $border-card;
+  border-radius: $radius;
+  padding: $padding;
+}
+
+// Filled action button
+@mixin btn-solid(
+  $bg,
+  $padding,
+  $font-size: 16px,
+  $weight: 500,
+  $radius: $radius-btn
+) {
+  background: $bg;
+  color: $white;
+  border: 0;
+  border-radius: $radius;
+  padding: $padding;
+  font-family: inherit;
+  font-size: $font-size;
+  font-weight: $weight;
+  cursor: pointer;
+}
+
+// Bordered (ghost) action button
+@mixin btn-outline($padding, $font-size: 15px) {
+  background: $white;
+  color: $zinc-950;
+  border: 1px solid $zinc-300;
+  border-radius: $radius-btn;
+  padding: $padding;
+  font-family: inherit;
+  font-size: $font-size;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+// Bare square icon button (close, password toggle)
+@mixin icon-btn($size, $radius) {
+  width: $size;
+  height: $size;
+  @include flex-center;
+  background: transparent;
+  border: 0;
+  border-radius: $radius;
+  color: $zinc-500;
+  cursor: pointer;
+}

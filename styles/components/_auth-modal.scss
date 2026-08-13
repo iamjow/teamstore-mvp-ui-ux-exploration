@@ -1,0 +1,252 @@
+@use "../variables" as *;
+@use "../mixins" as *;
+
+/* ── auth modal content (steps, fields, entity chooser, success state) ───── */
+
+.tsl-auth-step {
+  padding: 44px 40px 36px;
+  text-align: center;
+
+  &--choose {
+    padding: 44px 40px 40px;
+  }
+
+  &--success {
+    padding: 56px 40px 52px;
+  }
+}
+
+.tsl-intro-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: $zinc-950;
+}
+
+.tsl-intro-sub {
+  margin: 0 auto;
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: $zinc-600;
+}
+
+.tsl-field-block {
+  text-align: left;
+
+  &--spaced {
+    margin-top: 28px;
+  }
+}
+
+.tsl-field {
+  position: relative;
+  display: block;
+}
+
+.tsl-field-label {
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  padding: 0 4px;
+  background: $white;
+  font-size: 12px;
+  color: $zinc-500;
+}
+
+.tsl-input {
+  width: 100%;
+  border: 1px solid $zinc-300;
+  border-radius: $radius-btn;
+  padding: 16px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  color: $zinc-950;
+  outline: none;
+
+  &--pw {
+    padding: 16px 48px 16px 16px;
+  }
+}
+
+.tsl-btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.tsl-btn-cancel {
+  @include btn-outline(12px);
+  flex: 1;
+}
+
+.tsl-choose-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: $zinc-950;
+}
+
+.tsl-choose-sub {
+  margin: 0 0 28px;
+  font-size: 14px;
+  color: $zinc-500;
+}
+
+.tsl-choose-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.tsl-choose-tile {
+  @include flex-center;
+  aspect-ratio: 1/1;
+  padding: 12px;
+  background: $zinc-100;
+  border: 1.5px solid $zinc-100;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.tsl-choose-tile-img {
+  max-height: 32px;
+  max-width: 80%;
+  width: auto;
+  object-fit: contain;
+}
+
+.tsl-choose-tile-word {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: $zinc-900;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.tsl-noent {
+  background: $zinc-50;
+  border: 1px solid $border-card;
+  border-radius: 12px;
+  padding: 28px 24px;
+}
+
+.tsl-noent-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: $zinc-600;
+}
+
+.tsl-strong {
+  color: $zinc-950;
+  font-weight: 700;
+}
+
+.tsl-link-back {
+  margin-top: 24px;
+  background: transparent;
+  border: 0;
+  color: $zinc-500;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tsl-creds-mark {
+  height: 36px;
+  width: auto;
+  margin: 0 auto 16px;
+  display: block;
+}
+
+.tsl-creds-word {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: $zinc-950;
+  margin: 0 0 16px;
+}
+
+.tsl-creds-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: $zinc-950;
+}
+
+.tsl-creds-email {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: $zinc-400;
+}
+
+.tsl-pw-toggle {
+  @include icon-btn(28px, 6px);
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+}
+
+.tsl-btn-back {
+  @include btn-outline(12px 16px);
+  flex: 0 0 auto;
+}
+
+.tsl-btn-auth {
+  @include btn-solid($zinc-950, 12px, $font-size: 15px, $weight: 600);
+  flex: 1;
+}
+
+.tsl-success-badge {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 28px;
+}
+
+.tsl-success-halo {
+  @include absolute-fill;
+  border-radius: 50%;
+  background: #16a34a1a;
+}
+
+.tsl-success-pop {
+  @include absolute-fill;
+  @include flex-center;
+  animation: tsCheckPop 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+.tsl-success-circle {
+  @include flex-center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: $green;
+}
+
+.tsl-success-check {
+  stroke-dasharray: 34;
+  animation: tsDraw 0.5s 0.18s ease both;
+}
+
+.tsl-success-title {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: $zinc-950;
+}
+
+.tsl-success-sub {
+  margin: 0 auto;
+  max-width: 300px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: $zinc-600;
+}

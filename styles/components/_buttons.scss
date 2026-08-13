@@ -1,0 +1,15 @@
+@use "../variables" as *;
+@use "../mixins" as *;
+
+/* ── shared action buttons ───────────────────────────────────────────────── */
+
+.tsl-btn-primary {
+  @include inline-flex-row(12px);
+  @include btn-solid($zinc-950, 16px 28px);
+}
+
+.tsl-btn-secondary {
+  @include inline-flex-row(12px);
+  @include btn-outline(16px 28px, $font-size: 16px);
+  text-decoration: none;
+}

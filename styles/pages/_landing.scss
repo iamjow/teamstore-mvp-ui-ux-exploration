@@ -1,0 +1,543 @@
+@use "../variables" as *;
+@use "../mixins" as *;
+
+/* ── hero ────────────────────────────────────────────────────────────────── */
+
+.tsl-hero {
+  text-align: center;
+  padding: 96px 56px 0;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.tsl-hero-badge {
+  @include inline-flex-row(8px);
+  padding: 8px 16px;
+  border: 1px solid $zinc-200;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: $zinc-600;
+}
+
+.tsl-hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $red;
+}
+
+.tsl-hero-title {
+  margin: 28px auto 0;
+  max-width: 960px;
+  font-size: 74px;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -2.5px;
+  color: $zinc-950;
+}
+
+.tsl-hero-sub {
+  margin: 28px auto 0;
+  max-width: 632px;
+  font-size: 19px;
+  line-height: 1.6;
+  font-weight: 400;
+  color: $zinc-600;
+}
+
+.tsl-hero-ctas {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* ── dashboard mockup ────────────────────────────────────────────────────── */
+
+.tsl-mock {
+  max-width: 1180px;
+  margin: 68px auto 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  box-shadow: 0 -1px 0 $zinc-200, 0 40px 80px -30px rgba(9, 9, 11, 0.35);
+  border: 1px solid $zinc-200;
+  border-bottom: 0;
+}
+
+.tsl-mock-bar {
+  @include flex-row(8px);
+  padding: 16px 16px;
+  background: $zinc-100;
+  border-bottom: 1px solid #e9e9eb;
+}
+
+.tsl-mock-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: $zinc-200;
+}
+
+.tsl-mock-body {
+  display: flex;
+  background: $zinc-50;
+  text-align: left;
+}
+
+.tsl-mock-main {
+  flex: 1;
+  padding: 28px 32px 36px;
+}
+
+.tsl-mock-head {
+  @include flex-between;
+  margin-bottom: 24px;
+}
+
+.tsl-mock-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: $zinc-950;
+}
+
+.tsl-mock-subtitle {
+  font-size: 12.5px;
+  color: $zinc-400;
+  margin-top: 2px;
+}
+
+.tsl-mock-range {
+  font-size: 12px;
+  color: $zinc-600;
+  font-weight: 500;
+  border: 1px solid $zinc-200;
+  border-radius: 7px;
+  padding: 8px 12px;
+}
+
+.tsl-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tsl-kpi {
+  @include panel;
+
+  &--dark {
+    background: $zinc-950;
+    border-color: $zinc-950;
+
+    .tsl-kpi-value {
+      color: $white;
+    }
+  }
+}
+
+.tsl-kpi-label {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: $zinc-400;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tsl-kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: $zinc-950;
+  margin-top: 8px;
+  letter-spacing: -0.5px;
+}
+
+.tsl-kpi-delta {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+
+  &--up {
+    color: $green;
+  }
+
+  &--flat {
+    color: $zinc-600;
+  }
+
+  &--down {
+    color: #f87171;
+  }
+}
+
+.tsl-charts {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 16px;
+}
+
+.tsl-card {
+  @include panel;
+}
+
+.tsl-chart-head {
+  @include flex-between;
+  margin-bottom: 16px;
+}
+
+.tsl-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: $zinc-950;
+}
+
+.tsl-chart-tag {
+  font-size: 11px;
+  color: $zinc-400;
+  font-weight: 600;
+}
+
+.tsl-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 120px;
+}
+
+// Chart bars: index, height, fill
+$tsl-bars: (
+  1 40% $zinc-200,
+  2 55% $zinc-200,
+  3 48% $zinc-200,
+  4 66% $zinc-300,
+  5 60% $zinc-300,
+  6 78% $zinc-300,
+  7 70% $zinc-400,
+  8 88% $zinc-400,
+  9 82% $zinc-600,
+  10 100% $red,
+  11 74% $zinc-600,
+  12 90% $zinc-900
+);
+
+.tsl-bar {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+
+  @each $i, $height, $fill in $tsl-bars {
+    &--#{$i} {
+      height: $height;
+      background: $fill;
+    }
+  }
+}
+
+.tsl-windows {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tsl-window {
+  &--first {
+    padding-bottom: 12px;
+    border-bottom: 1px solid $border-hairline;
+  }
+
+  &--mid {
+    padding: 12px 0;
+    border-bottom: 1px solid $border-hairline;
+  }
+
+  &--last {
+    padding-top: 12px;
+  }
+}
+
+.tsl-window-row {
+  @include flex-row(12px);
+  margin-bottom: 8px;
+}
+
+.tsl-avatar {
+  @include flex-center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: $white;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+
+  &--ww {
+    background: #1d3a8a;
+  }
+
+  &--nl {
+    background: $red;
+  }
+
+  &--rc {
+    background: $zinc-900;
+  }
+}
+
+.tsl-window-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tsl-window-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: $zinc-900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tsl-window-rev {
+  font-size: 11px;
+  color: $zinc-400;
+  margin-top: 1px;
+}
+
+.tsl-window-rev-val {
+  color: $zinc-900;
+  font-weight: 600;
+}
+
+.tsl-pill {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: $radius-pill;
+  padding: 4px 8px;
+
+  &--hot {
+    background: #fdeaea;
+    color: $red;
+  }
+
+  &--cool {
+    background: #eef3fb;
+    color: #2563eb;
+  }
+}
+
+.tsl-progress {
+  margin-left: 40px;
+}
+
+.tsl-track {
+  height: 4px;
+  border-radius: $radius-pill;
+  background: $border-hairline;
+  overflow: hidden;
+}
+
+.tsl-fill {
+  height: 100%;
+  border-radius: $radius-pill;
+
+  &--ww {
+    width: 78%;
+    background: $red;
+  }
+
+  &--nl {
+    width: 52%;
+    background: $zinc-900;
+  }
+
+  &--rc {
+    width: 34%;
+    background: $zinc-900;
+  }
+}
+
+.tsl-card-foot {
+  @include flex-row(8px);
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid $border-hairline;
+  font-size: 11.5px;
+  color: $zinc-400;
+}
+
+/* ── features ────────────────────────────────────────────────────────────── */
+
+.tsl-features {
+  padding: 100px 56px 44px;
+  background: $zinc-50;
+  border-top: 1px solid #f0f0f1;
+}
+
+.tsl-features-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.tsl-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: $red;
+}
+
+.tsl-features-title {
+  margin: 16px 0 0;
+  max-width: 700px;
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: $zinc-950;
+}
+
+.tsl-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.tsl-feature {
+  @include panel(14px, 32px 28px);
+
+  &--dark {
+    background: $zinc-950;
+    border-color: $zinc-950;
+
+    .tsl-feature-title {
+      color: $white;
+    }
+
+    .tsl-feature-desc {
+      color: $zinc-400;
+    }
+  }
+}
+
+.tsl-feature-icon {
+  @include flex-center;
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-card;
+  background: $zinc-950;
+
+  &--red {
+    background: $red;
+  }
+}
+
+.tsl-feature-title {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: $zinc-950;
+  letter-spacing: -0.3px;
+}
+
+.tsl-feature-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: $zinc-500;
+}
+
+/* ── FAQ ─────────────────────────────────────────────────────────────────── */
+
+.tsl-faq {
+  padding: 84px 56px 100px;
+  background: $zinc-50;
+}
+
+.tsl-faq-inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.tsl-faq-head {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.tsl-faq-title {
+  margin: 16px 0 0;
+  font-size: 42px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: $zinc-950;
+}
+
+.tsl-faq-item {
+  border-bottom: 1px solid $zinc-200;
+}
+
+.tsl-faq-q {
+  @include flex-between;
+  gap: 16px;
+  padding: 24px 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: $zinc-950;
+}
+
+.tsl-chev {
+  font-size: 24px;
+  color: $red;
+  font-weight: 400;
+  transition: transform 0.2s;
+  line-height: 1;
+}
+
+.tsl-faq-a {
+  margin: 0 4px 24px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: $zinc-600;
+  max-width: 680px;
+}
+
+/* ── CTA band ────────────────────────────────────────────────────────────── */
+
+.tsl-cta {
+  background: $zinc-950;
+  padding: 84px 56px;
+}
+
+.tsl-cta-inner {
+  @include flex-between;
+  max-width: 1180px;
+  margin: 0 auto;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.tsl-cta-title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: $white;
+}
+
+.tsl-cta-sub {
+  margin: 16px 0 0;
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: $zinc-400;
+}
+
+.tsl-cta-btn {
+  @include inline-flex-row(12px);
+  @include btn-solid($red, 16px 32px);
+  white-space: nowrap;
+}
+

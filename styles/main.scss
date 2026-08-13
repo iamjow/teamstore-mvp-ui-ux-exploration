@@ -1,0 +1,35 @@
+/* ============================================================================
+   Team Stores — single SCSS entry point for all pages
+   Compiled to `main.css`, which is linked by:
+     • Team Stores Landing.dc.html                              <html class="ts-landing">
+     • Team Stores Workspace.dc.html                            <html class="ts-workspace">
+     • Team Stores Workspace - Third Party Integration.dc.html  <html class="ts-workspace">
+     • Team Store Storefront.dc.html                            <html class="ts-storefront">
+     • Documentation.dc.html                                    <html class="ts-docs">
+   Page-specific base styles are scoped by the class on <html>; shared resets
+   are global. `main.css` is compiled output — do not edit it by hand.
+   Recompile after changes with:
+   npx sass styles/main.scss styles/main.css --no-source-map
+
+   Landing import order mirrors the original monolithic stylesheet so the
+   CSS cascade is unchanged.
+   ============================================================================ */
+
+@use "global";
+@use "layouts/page";
+@use "layouts/header";
+@use "components/buttons";
+@use "pages/landing";
+@use "layouts/footer";
+@use "components/modal";
+@use "components/auth-modal";
+@use "components/welcome-modal";
+@use "responsive/landing" as responsive-landing;
+@use "pages/workspace";
+@use "pages/workspace-app";
+@use "pages/storefront";
+@use "pages/storefront-app";
+// Prototype-only presentation shell (device mockup, browser chrome, viewport
+// toolbar). Drop this import when embedding the storefront in production.
+@use "pages/storefront-prototype";
+@use "pages/documentation";

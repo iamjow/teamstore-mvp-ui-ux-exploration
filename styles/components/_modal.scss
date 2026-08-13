@@ -1,0 +1,42 @@
+@use "../variables" as *;
+@use "../mixins" as *;
+
+/* ── modal shell (overlay, dialog, close button) ─────────────────────────── */
+
+.tsl-overlay {
+  @include flex-center;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(9, 9, 11, 0.55);
+  backdrop-filter: blur(3px);
+  padding: 24px;
+  animation: tsOverlayIn 0.18s ease;
+
+  &--welcome {
+    z-index: 120;
+  }
+}
+
+.tsl-modal {
+  position: relative;
+  width: 460px;
+  max-width: 100%;
+  background: $white;
+  border-radius: 16px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  animation: tsModalIn 0.22s cubic-bezier(0.2, 0, 0, 1);
+
+  &--welcome {
+    width: 620px;
+    padding: 40px 40px 32px;
+  }
+}
+
+.tsl-modal-close {
+  @include icon-btn(32px, $radius-btn);
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}

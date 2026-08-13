@@ -1,0 +1,44 @@
+@use "../variables" as *;
+@use "../mixins" as *;
+
+/* ── footer ──────────────────────────────────────────────────────────────── */
+
+.tsl-footer {
+  @include flex-between;
+  padding: 32px 56px;
+  background: $zinc-950;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tsl-footer-brand {
+  @include flex-row(12px);
+}
+
+.tsl-footer-logo {
+  height: 24px;
+  width: auto;
+}
+
+.tsl-footer-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: $white;
+}
+
+.tsl-footer-links {
+  @include flex-row(28px);
+}
+
+.tsl-footer-link {
+  @include inline-flex-row(8px);
+  font-size: 13px;
+  font-weight: 600;
+  color: $zinc-300;
+  text-decoration: none;
+}
+
+.tsl-footer-copy {
+  font-size: 13px;
+  color: $zinc-500;
+}
