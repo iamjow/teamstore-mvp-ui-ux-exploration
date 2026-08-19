@@ -29,7 +29,4 @@
 @use "pages/workspace-app";
 @use "pages/storefront";
 @use "pages/storefront-app";
-// Prototype-only presentation shell (device mockup, browser chrome, viewport
-// toolbar). Drop this import when embedding the storefront in production.
-@use "pages/storefront-prototype";
 @use "pages/documentation";

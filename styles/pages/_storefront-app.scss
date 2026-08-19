@@ -3082,4 +3082,12 @@
     display: flex;
     flex-direction: column;
   }
+
+  /* SFFrameInner — app root mount (fills the viewport) */
+  .sfx-frame-inner-1 {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #fff;
+  }
 }

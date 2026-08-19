@@ -1,538 +1,5 @@
 
 
-/* ===== ASSET 0 : 7989a353-667b-4392-962f-4d2a39bb3307 ===== */
-
-// tweaks-panel.jsx
-// Reusable Tweaks shell + form-control helpers.
-//
-// Owns the host protocol (listens for __activate_edit_mode / __deactivate_edit_mode,
-// posts __edit_mode_available / __edit_mode_set_keys / __edit_mode_dismissed) so
-// individual prototypes don't re-roll it. Ships a consistent set of controls so you
-// don't hand-draw <input type="range">, segmented radios, steppers, etc.
-//
-// Usage (in an HTML file that loads React + Babel):
-//
-//   const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-//     "primaryColor": "#D97757",
-//     "palette": ["#D97757", "#29261b", "#f6f4ef"],
-//     "fontSize": 16,
-//     "density": "regular",
-//     "dark": false
-//   }/*EDITMODE-END*/;
-//
-//   function App() {
-//     const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
-//     return (
-//       <div style={{ fontSize: t.fontSize, color: t.primaryColor }}>
-//         Hello
-//         <TweaksPanel>
-//           <TweakSection label="Typography" />
-//           <TweakSlider label="Font size" value={t.fontSize} min={10} max={32} unit="px"
-//                        onChange={(v) => setTweak('fontSize', v)} />
-//           <TweakRadio  label="Density" value={t.density}
-//                        options={['compact', 'regular', 'comfy']}
-//                        onChange={(v) => setTweak('density', v)} />
-//           <TweakSection label="Theme" />
-//           <TweakColor  label="Primary" value={t.primaryColor}
-//                        options={['#D97757', '#2A6FDB', '#1F8A5B', '#7A5AE0']}
-//                        onChange={(v) => setTweak('primaryColor', v)} />
-//           <TweakColor  label="Palette" value={t.palette}
-//                        options={[['#D97757', '#29261b', '#f6f4ef'],
-//                                  ['#475569', '#0f172a', '#f1f5f9']]}
-//                        onChange={(v) => setTweak('palette', v)} />
-//           <TweakToggle label="Dark mode" value={t.dark}
-//                        onChange={(v) => setTweak('dark', v)} />
-//         </TweaksPanel>
-//       </div>
-//     );
-//   }
-//
-// ─────────────────────────────────────────────────────────────────────────────
-
-const __TWEAKS_STYLE = `
-  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
-    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
-    transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;
-    background:rgba(250,249,247,.78);color:#29261b;
-    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
-    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
-    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
-    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
-  .twk-hd{display:flex;align-items:center;justify-content:space-between;
-    padding:12px 8px 12px 16px;cursor:move;user-select:none}
-  .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
-  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
-    width:24px;height:24px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
-  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
-  .twk-body{padding:2px 16px 16px;display:flex;flex-direction:column;gap:12px;
-    overflow-y:auto;overflow-x:hidden;min-height:0;
-    scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
-  .twk-body::-webkit-scrollbar{width:8px}
-  .twk-body::-webkit-scrollbar-track{background:transparent;margin:2px}
-  .twk-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px;
-    border:2px solid transparent;background-clip:content-box}
-  .twk-body::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.25);
-    border:2px solid transparent;background-clip:content-box}
-  .twk-row{display:flex;flex-direction:column;gap:4px}
-  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
-  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;
-    color:rgba(41,38,27,.72)}
-  .twk-lbl>span:first-child{font-weight:500}
-  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
-
-  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-    color:rgba(41,38,27,.45);padding:12px 0 0}
-  .twk-sect:first-child{padding-top:0}
-
-  .twk-field{appearance:none;box-sizing:border-box;width:100%;min-width:0;height:28px;padding:0 8px;
-    border:.5px solid rgba(0,0,0,.1);border-radius:7px;
-    background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
-  .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
-  select.twk-field{padding-right:24px;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");
-    background-repeat:no-repeat;background-position:right 8px center}
-
-  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:8px 0;
-    border-radius:999px;background:rgba(0,0,0,.12);outline:none}
-  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
-    width:16px;height:16px;border-radius:50%;background:#fff;
-    border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
-  .twk-slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;
-    background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
-
-  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;
-    background:rgba(0,0,0,.06);user-select:none}
-  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;
-    background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);
-    transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
-  .twk-seg.dragging .twk-seg-thumb{transition:none}
-  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;
-    background:transparent;color:inherit;font:inherit;font-weight:500;min-height:24px;
-    border-radius:6px;cursor:default;padding:4px 8px;line-height:1.2;
-    overflow-wrap:anywhere}
-
-  .twk-toggle{position:relative;width:32px;height:16px;border:0;border-radius:999px;
-    background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
-  .twk-toggle[data-on="1"]{background:#34c759}
-  .twk-toggle i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
-    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
-  .twk-toggle[data-on="1"] i{transform:translateX(16px)}
-
-  .twk-num{display:flex;align-items:center;box-sizing:border-box;min-width:0;height:28px;padding:0 0 0 8px;
-    border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6)}
-  .twk-num-lbl{font-weight:500;color:rgba(41,38,27,.6);cursor:ew-resize;
-    user-select:none;padding-right:8px}
-  .twk-num input{flex:1;min-width:0;height:100%;border:0;background:transparent;
-    font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:0 8px 0 0;
-    outline:none;color:inherit;-moz-appearance:textfield}
-  .twk-num input::-webkit-inner-spin-button,.twk-num input::-webkit-outer-spin-button{
-    -webkit-appearance:none;margin:0}
-  .twk-num-unit{padding-right:8px;color:rgba(41,38,27,.45)}
-
-  .twk-btn{appearance:none;height:28px;padding:0 12px;border:0;border-radius:7px;
-    background:rgba(0,0,0,.78);color:#fff;font:inherit;font-weight:500;cursor:default}
-  .twk-btn:hover{background:rgba(0,0,0,.88)}
-  .twk-btn.secondary{background:rgba(0,0,0,.06);color:inherit}
-  .twk-btn.secondary:hover{background:rgba(0,0,0,.1)}
-
-  .twk-swatch{appearance:none;-webkit-appearance:none;width:56px;height:24px;
-    border:.5px solid rgba(0,0,0,.1);border-radius:6px;padding:0;cursor:default;
-    background:transparent;flex-shrink:0}
-  .twk-swatch::-webkit-color-swatch-wrapper{padding:0}
-  .twk-swatch::-webkit-color-swatch{border:0;border-radius:5.5px}
-  .twk-swatch::-moz-color-swatch{border:0;border-radius:5.5px}
-
-  .twk-chips{display:flex;gap:8px}
-  .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:48px;
-    padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;
-    box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
-    transition:transform .12s cubic-bezier(.3,.7,.4,1),box-shadow .12s}
-  .twk-chip:hover{transform:translateY(-1px);
-    box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
-  .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),
-    0 2px 6px rgba(0,0,0,.15)}
-  .twk-chip>span{position:absolute;top:0;bottom:0;right:0;width:34%;
-    display:flex;flex-direction:column;box-shadow:-1px 0 0 rgba(0,0,0,.1)}
-  .twk-chip>span>i{flex:1;box-shadow:0 -1px 0 rgba(0,0,0,.1)}
-  .twk-chip>span>i:first-child{box-shadow:none}
-  .twk-chip svg{position:absolute;top:8px;left:8px;width:12px;height:12px;
-    filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
-`;
-
-// ── useTweaks ───────────────────────────────────────────────────────────────
-// Single source of truth for tweak values. setTweak persists via the host
-// (__edit_mode_set_keys → host rewrites the EDITMODE block on disk).
-function useTweaks(defaults) {
-  const [values, setValues] = React.useState(defaults);
-  // Accepts either setTweak('key', value) or setTweak({ key: value, ... }) so a
-  // useState-style call doesn't write a "[object Object]" key into the persisted
-  // JSON block.
-  const setTweak = React.useCallback((keyOrEdits, val) => {
-    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null
-      ? keyOrEdits : { [keyOrEdits]: val };
-    setValues((prev) => ({ ...prev, ...edits }));
-    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
-    // Same-window signal so in-page listeners (deck-stage rail thumbnails)
-    // can react — the parent message only reaches the host, not peers.
-    window.dispatchEvent(new CustomEvent('tweakchange', { detail: edits }));
-  }, []);
-  return [values, setTweak];
-}
-
-// ── TweaksPanel ─────────────────────────────────────────────────────────────
-// Floating shell. Registers the protocol listener BEFORE announcing
-// availability — if the announce ran first, the host's activate could land
-// before our handler exists and the toolbar toggle would silently no-op.
-// The close button posts __edit_mode_dismissed so the host's toolbar toggle
-// flips off in lockstep; the host echoes __deactivate_edit_mode back which
-// is what actually hides the panel.
-function TweaksPanel({ title = 'Tweaks', children }) {
-  const [open, setOpen] = React.useState(false);
-  const dragRef = React.useRef(null);
-  const offsetRef = React.useRef({ x: 16, y: 16 });
-  const PAD = 16;
-
-  const clampToViewport = React.useCallback(() => {
-    const panel = dragRef.current;
-    if (!panel) return;
-    const w = panel.offsetWidth, h = panel.offsetHeight;
-    const maxRight = Math.max(PAD, window.innerWidth - w - PAD);
-    const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
-    offsetRef.current = {
-      x: Math.min(maxRight, Math.max(PAD, offsetRef.current.x)),
-      y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
-    };
-    panel.style.right = offsetRef.current.x + 'px';
-    panel.style.bottom = offsetRef.current.y + 'px';
-  }, []);
-
-  React.useEffect(() => {
-    if (!open) return;
-    clampToViewport();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', clampToViewport);
-      return () => window.removeEventListener('resize', clampToViewport);
-    }
-    const ro = new ResizeObserver(clampToViewport);
-    ro.observe(document.documentElement);
-    return () => ro.disconnect();
-  }, [open, clampToViewport]);
-
-  React.useEffect(() => {
-    const onMsg = (e) => {
-      const t = e?.data?.type;
-      if (t === '__activate_edit_mode') setOpen(true);
-      else if (t === '__deactivate_edit_mode') setOpen(false);
-    };
-    window.addEventListener('message', onMsg);
-    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
-    return () => window.removeEventListener('message', onMsg);
-  }, []);
-
-  const dismiss = () => {
-    setOpen(false);
-    window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
-  };
-
-  const onDragStart = (e) => {
-    const panel = dragRef.current;
-    if (!panel) return;
-    const r = panel.getBoundingClientRect();
-    const sx = e.clientX, sy = e.clientY;
-    const startRight = window.innerWidth - r.right;
-    const startBottom = window.innerHeight - r.bottom;
-    const move = (ev) => {
-      offsetRef.current = {
-        x: startRight - (ev.clientX - sx),
-        y: startBottom - (ev.clientY - sy),
-      };
-      clampToViewport();
-    };
-    const up = () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mouseup', up);
-    };
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', up);
-  };
-
-  if (!open) return null;
-  return (
-    <>
-      <style>{__TWEAKS_STYLE}</style>
-      <div ref={dragRef} className="twk-panel" data-omelette-chrome=""
-           style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
-        <div className="twk-hd" onMouseDown={onDragStart}>
-          <b>{title}</b>
-          <button className="twk-x" aria-label="Close tweaks"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={dismiss}>✕</button>
-        </div>
-        <div className="twk-body">
-          {children}
-        </div>
-      </div>
-    </>
-  );
-}
-
-// ── Layout helpers ──────────────────────────────────────────────────────────
-
-function TweakSection({ label, children }) {
-  return (
-    <>
-      <div className="twk-sect">{label}</div>
-      {children}
-    </>
-  );
-}
-
-function TweakRow({ label, value, children, inline = false }) {
-  return (
-    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
-      <div className="twk-lbl">
-        <span>{label}</span>
-        {value != null && <span className="twk-val">{value}</span>}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-// ── Controls ────────────────────────────────────────────────────────────────
-
-function TweakSlider({ label, value, min = 0, max = 100, step = 1, unit = '', onChange }) {
-  return (
-    <TweakRow label={label} value={`${value}${unit}`}>
-      <input type="range" className="twk-slider" min={min} max={max} step={step}
-             value={value} onChange={(e) => onChange(Number(e.target.value))} />
-    </TweakRow>
-  );
-}
-
-function TweakToggle({ label, value, onChange }) {
-  return (
-    <div className="twk-row twk-row-h">
-      <div className="twk-lbl"><span>{label}</span></div>
-      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
-              role="switch" aria-checked={!!value}
-              onClick={() => onChange(!value)}><i /></button>
-    </div>
-  );
-}
-
-function TweakRadio({ label, value, options, onChange }) {
-  const trackRef = React.useRef(null);
-  const [dragging, setDragging] = React.useState(false);
-  // The active value is read by pointer-move handlers attached for the lifetime
-  // of a drag — ref it so a stale closure doesn't fire onChange for every move.
-  const valueRef = React.useRef(value);
-  valueRef.current = value;
-
-  // Segments wrap mid-word once per-segment width runs out. The track is
-  // ~248px (280 panel − 28 body pad − 4 seg pad), each button loses 12px
-  // to its own padding, and 11.5px system-ui averages ~6.3px/char — so 2
-  // options fit ~16 chars each, 3 fit ~10. Past that (or >3 options), fall
-  // back to a dropdown rather than wrap.
-  const labelLen = (o) => String(typeof o === 'object' ? o.label : o).length;
-  const maxLen = options.reduce((m, o) => Math.max(m, labelLen(o)), 0);
-  const fitsAsSegments = maxLen <= ({ 2: 16, 3: 10 }[options.length] ?? 0);
-  if (!fitsAsSegments) {
-    // <select> emits strings — map back to the original option value so the
-    // fallback stays type-preserving (numbers, booleans) like the segment path.
-    const resolve = (s) => {
-      const m = options.find((o) => String(typeof o === 'object' ? o.value : o) === s);
-      return m === undefined ? s : typeof m === 'object' ? m.value : m;
-    };
-    return <TweakSelect label={label} value={value} options={options}
-                        onChange={(s) => onChange(resolve(s))} />;
-  }
-  const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
-  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
-  const n = opts.length;
-
-  const segAt = (clientX) => {
-    const r = trackRef.current.getBoundingClientRect();
-    const inner = r.width - 4;
-    const i = Math.floor(((clientX - r.left - 2) / inner) * n);
-    return opts[Math.max(0, Math.min(n - 1, i))].value;
-  };
-
-  const onPointerDown = (e) => {
-    setDragging(true);
-    const v0 = segAt(e.clientX);
-    if (v0 !== valueRef.current) onChange(v0);
-    const move = (ev) => {
-      if (!trackRef.current) return;
-      const v = segAt(ev.clientX);
-      if (v !== valueRef.current) onChange(v);
-    };
-    const up = () => {
-      setDragging(false);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
-
-  return (
-    <TweakRow label={label}>
-      <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown}
-           className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
-        <div className="twk-seg-thumb"
-             style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
-                      width: `calc((100% - 4px) / ${n})` }} />
-        {opts.map((o) => (
-          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </TweakRow>
-  );
-}
-
-function TweakSelect({ label, value, options, onChange }) {
-  return (
-    <TweakRow label={label}>
-      <select className="twk-field" value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => {
-          const v = typeof o === 'object' ? o.value : o;
-          const l = typeof o === 'object' ? o.label : o;
-          return <option key={v} value={v}>{l}</option>;
-        })}
-      </select>
-    </TweakRow>
-  );
-}
-
-function TweakText({ label, value, placeholder, onChange }) {
-  return (
-    <TweakRow label={label}>
-      <input className="twk-field" type="text" value={value} placeholder={placeholder}
-             onChange={(e) => onChange(e.target.value)} />
-    </TweakRow>
-  );
-}
-
-function TweakNumber({ label, value, min, max, step = 1, unit = '', onChange }) {
-  const clamp = (n) => {
-    if (min != null && n < min) return min;
-    if (max != null && n > max) return max;
-    return n;
-  };
-  const startRef = React.useRef({ x: 0, val: 0 });
-  const onScrubStart = (e) => {
-    e.preventDefault();
-    startRef.current = { x: e.clientX, val: value };
-    const decimals = (String(step).split('.')[1] || '').length;
-    const move = (ev) => {
-      const dx = ev.clientX - startRef.current.x;
-      const raw = startRef.current.val + dx * step;
-      const snapped = Math.round(raw / step) * step;
-      onChange(clamp(Number(snapped.toFixed(decimals))));
-    };
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
-  return (
-    <div className="twk-num">
-      <span className="twk-num-lbl" onPointerDown={onScrubStart}>{label}</span>
-      <input type="number" value={value} min={min} max={max} step={step}
-             onChange={(e) => onChange(clamp(Number(e.target.value)))} />
-      {unit && <span className="twk-num-unit">{unit}</span>}
-    </div>
-  );
-}
-
-// Relative-luminance contrast pick — checkmarks drawn over a swatch need to
-// read on both #111 and #fafafa without per-option configuration. Hex input
-// only (#rgb / #rrggbb); named or rgb()/hsl() colors fall through to "light".
-function __twkIsLight(hex) {
-  const h = String(hex).replace('#', '');
-  const x = h.length === 3 ? h.replace(/./g, (c) => c + c) : h.padEnd(6, '0');
-  const n = parseInt(x.slice(0, 6), 16);
-  if (Number.isNaN(n)) return true;
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return r * 299 + g * 587 + b * 114 > 148000;
-}
-
-const __TwkCheck = ({ light }) => (
-  <svg viewBox="0 0 14 14" aria-hidden="true">
-    <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
-          strokeLinecap="round" strokeLinejoin="round"
-          stroke={light ? 'rgba(0,0,0,.78)' : '#fff'} />
-  </svg>
-);
-
-// TweakColor — curated color/palette picker. Each option is either a single
-// hex string or an array of 1-5 hex strings; the card adapts — a lone color
-// renders solid, a palette renders colors[0] as the hero (left ~2/3) with the
-// rest stacked in a sharp column on the right. onChange emits the
-// option in the shape it was passed (string stays string, array stays array).
-// Without options it falls back to the native color input for back-compat.
-function TweakColor({ label, value, options, onChange }) {
-  if (!options || !options.length) {
-    return (
-      <div className="twk-row twk-row-h">
-        <div className="twk-lbl"><span>{label}</span></div>
-        <input type="color" className="twk-swatch" value={value}
-               onChange={(e) => onChange(e.target.value)} />
-      </div>
-    );
-  }
-  // Native <input type=color> emits lowercase hex per the HTML spec, so
-  // compare case-insensitively. String() guards JSON.stringify(undefined),
-  // which returns the primitive undefined (no .toLowerCase).
-  const key = (o) => String(JSON.stringify(o)).toLowerCase();
-  const cur = key(value);
-  return (
-    <TweakRow label={label}>
-      <div className="twk-chips" role="radiogroup">
-        {options.map((o, i) => {
-          const colors = Array.isArray(o) ? o : [o];
-          const [hero, ...rest] = colors;
-          const sup = rest.slice(0, 4);
-          const on = key(o) === cur;
-          return (
-            <button key={i} type="button" className="twk-chip" role="radio"
-                    aria-checked={on} data-on={on ? '1' : '0'}
-                    aria-label={colors.join(', ')} title={colors.join(' · ')}
-                    style={{ background: hero }}
-                    onClick={() => onChange(o)}>
-              {sup.length > 0 && (
-                <span>
-                  {sup.map((c, j) => <i key={j} style={{ background: c }} />)}
-                </span>
-              )}
-              {on && <__TwkCheck light={__twkIsLight(hero)} />}
-            </button>
-          );
-        })}
-      </div>
-    </TweakRow>
-  );
-}
-
-function TweakButton({ label, onClick, secondary = false }) {
-  return (
-    <button type="button" className={secondary ? 'twk-btn secondary' : 'twk-btn'}
-            onClick={onClick}>{label}</button>
-  );
-}
-
-Object.assign(window, {
-  useTweaks, TweaksPanel, TweakSection, TweakRow,
-  TweakSlider, TweakToggle, TweakRadio, TweakSelect,
-  TweakText, TweakNumber, TweakColor, TweakButton,
-});
-
-
 /* ===== ASSET 1 : 8648ec71-d243-4097-9126-b7b0772e0c43 ===== */
 // Small SVG icon set — line icons matching the PROLOOK admin UI.
 const Icon = ({ d, size = 18, stroke = 1.6, fill = "none", style }) => (
@@ -20272,111 +19739,6 @@ function DesignActionButton({ children, icon, primary, onClick }) {
 Object.assign(window, { SavedDesigns });
 
 
-/* ===== ASSET 26 : de13a619-155d-4d4e-9fcc-58e57b88f807 ===== */
-// Overview mode — renders every major screen side-by-side as scaled iframes.
-//
-// Each cell loads index.html#frame=<id> in an iframe; app.jsx reads that hash
-// on boot and jumps the state machine straight to that screen with seed data.
-
-const OVERVIEW_FRAMES = [
-  { id: "portal",                      label: "00 · Team Stores portal" },
-  { id: "empty",                       label: "01 · Empty state" },
-  { id: "form",                        label: "02 · Create form" },
-  { id: "form-tax",                    label: "03 · Sales tax confirm" },
-  { id: "loading",                     label: "04 · Creating store…" },
-  { id: "list",                        label: "05 · Store list" },
-  { id: "dashboard-general",           label: "06 · Dashboard / General" },
-  { id: "dashboard-products-empty",    label: "07 · Products (empty)" },
-  { id: "customizer",                  label: "08 · Customizer picker" },
-  { id: "my-carts",                    label: "09 · My Carts" },
-  { id: "saved-designs",               label: "10 · Saved Designs" },
-  { id: "dashboard-products-configure",label: "11 · Configure pending" },
-  { id: "dashboard-products-drafts",   label: "12 · Drafts / Published" },
-];
-
-// Native iframe viewport — the App is min-width: 1280
-const FRAME_W = 1280;
-const FRAME_H = 820;
-
-function OverviewGrid({ onExit }) {
-  // Responsive: pick a thumb width based on viewport (3 per row at >= 1500, 2 below)
-  const [cols, setCols] = React.useState(() => (window.innerWidth >= 1500 ? 3 : 2));
-  React.useEffect(() => {
-    const onResize = () => setCols(window.innerWidth >= 1500 ? 3 : 2);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  // Compute thumb width to fit cols across the available width
-  const [containerW, setContainerW] = React.useState(window.innerWidth);
-  React.useEffect(() => {
-    const onResize = () => setContainerW(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  const GAP = 22;
-  const PAD = 36;
-  const usable = containerW - PAD * 2 - GAP * (cols - 1);
-  const thumbW = Math.max(380, Math.floor(usable / cols));
-  const scale = thumbW / FRAME_W;
-  const thumbH = Math.round(FRAME_H * scale);
-
-  return (
-    <div className="wx-overview-grid-1">
-      {/* Top bar */}
-      <div className="wx-overview-grid-2">
-        <div className="wx-submit-order-modal-4">
-          <strong className="wx-overview-grid-3">FRAME OVERVIEW</strong>
-          <span className="wx-cross-store-pending-20">
-            {OVERVIEW_FRAMES.length} screens · click any frame to open it
-          </span>
-        </div>
-        <button onClick={onExit} className="wx-overview-grid-4">Exit overview</button>
-      </div>
-
-      {/* Grid */}
-      <div style={{ padding: `${PAD}px`, gridTemplateColumns: `repeat(${cols}, ${thumbW}px)`, gap: GAP }} className="wx-overview-grid-5">
-        {OVERVIEW_FRAMES.map((f) => (
-          <FrameCard key={f.id} frame={f} width={thumbW} height={thumbH} scale={scale} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function FrameCard({ frame, width, height, scale }) {
-  const src = `${location.pathname}#frame=${frame.id}`;
-  const openFull = () => window.open(src, "_blank");
-  return (
-    <div className="wx-my-logos-modal-14">
-      <div className="wx-submit-order-modal-17">
-        <span className="wx-frame-card-1">
-          {frame.label.toUpperCase()}
-        </span>
-        <button onClick={openFull} className="wx-frame-card-2">Open ↗</button>
-      </div>
-
-      <div
-        onClick={openFull}
-        title="Click to open in a new tab"
-        style={{ width, height }} className="wx-frame-card-3"
-      >
-        <iframe
-          src={src}
-          title={frame.label}
-          style={{ width: FRAME_W, height: FRAME_H, transform: `scale(${scale})`, transformOrigin: "top left" }} className="wx-frame-card-4"
-        />
-        {/* Hover overlay */}
-        <div className="frame-card-hover wx-frame-card-5" />
-      </div>
-    </div>
-  );
-}
-
-Object.assign(window, { OverviewGrid, OVERVIEW_FRAMES });
-
-
 /* ===== ASSET 27 : a34ed382-fee3-4ca2-8130-f42a4d6b7bcb ===== */
 // onboarding-checklist.jsx
 // "Kickoff Checklist" — a persistent, non-blocking onboarding panel that replaces
@@ -20757,13 +20119,14 @@ function ChecklistStyles() {
 Object.assign(window, { OnboardingChecklist, CHECKLIST_STEPS });
 
 /* ===== ASSET 28 : 682236e4-0198-4f7b-9360-37fa1d19e7d3 ===== */
-// Top-level app — state machine for the create flow + Tweaks integration.
+// Top-level app — state machine for the create flow.
 
-const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "overviewMode": false,
+// Former tweak values, pinned with their previous defaults (the prototype
+// tweaks panel and its host protocol were removed). "overviewMode" and
+// "seedData" had no remaining consumers and were dropped.
+const WORKSPACE_CONFIG = {
   "overviewEmpty": false,
   "zeroState": false,
-  "seedData": true,
   "hasStoreAccess": true,
   "bypassGate": false,
   "checklistAccent": "red",
@@ -20778,13 +20141,8 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "ssoWelcome": true,
   "ssoMultiBrand": false,
   "ssoOriginBrand": "prolook"
-}/*EDITMODE-END*/;
+};
 
-// Read the frame route from URL hash (used by overview iframes)
-function getFrameRoute() {
-  const m = (window.location.hash || "").match(/frame=([\w-]+)/);
-  return m ? m[1] : null;
-}
 
 /* ===== My Account · Unified Profile ===== */
 // Read-only profile mirrored from the Product Customizer identity the rep used
@@ -21193,9 +20551,7 @@ function WelcomeSSOModal({ open, originId = "prolook", accessibleIds = ACCESSIBL
 }
 
 function App() {
-  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
-  const frameRoute = React.useMemo(getFrameRoute, []);
-  const isFrameRoute = !!frameRoute;
+  const tweaks = WORKSPACE_CONFIG;
 
   // expose a global so deep components can route here without prop-drilling
   React.useEffect(() => {
@@ -21204,11 +20560,6 @@ function App() {
     return () => { delete window.__openMyCarts; delete window.__openSavedDesigns; };
   });
 
-  // Global hook to kick off the onboarding demo (also used by the Tweak button).
-  React.useEffect(() => {
-    window.__startOnboardingDemo = () => startOnboardingDemo();
-    return () => { delete window.__startOnboardingDemo; };
-  });
 
   // State machine: overview | gate | list | leagues | empty | form | loading | dashboard | customizer
   // The Team Stores landing page is the entry point; reps arrive already on Overview.
@@ -21290,111 +20641,6 @@ function App() {
     }
   };
 
-  // ─── Frame routing: hydrate state for the requested deep-link ───
-  React.useEffect(() => {
-    if (!frameRoute) return;
-    const seeded = makeSeedStores();
-    const firstId = seeded[0]?.id;
-
-    switch (frameRoute) {
-      case "empty":
-        setStores([]);
-        setScreen("empty");
-        break;
-      case "form":
-        setStores([]);
-        setPresetData(makePrefill());
-        setScreen("form");
-        break;
-      case "form-tax":
-        setStores([]);
-        setPresetData(makePrefill());
-        setScreen("form");
-        setPendingData(makePrefill());
-        setShowTaxModal(true);
-        break;
-      case "loading":
-        setStores([]);
-        setScreen("loading");
-        break;
-      case "portal":
-        setStores(seeded);
-        setScreen("portal");
-        break;
-      case "list":
-        setStores(seeded);
-        setScreen("list");
-        break;
-      case "dashboard-general":
-        setStores(seeded);
-        setActiveStoreId(firstId);
-        setDashboardTab("general");
-        setScreen("dashboard");
-        break;
-      case "dashboard-products-empty": {
-        setStores(seeded);
-        setActiveStoreId(firstId);
-        setDashboardTab("products");
-        setScreen("dashboard");
-        break;
-      }
-      case "dashboard-products-configure": {
-        const withPending = seeded.map((s, i) =>
-          i === 0
-            ? {
-                ...s,
-                pendingProducts: [
-                  { __pendingId: "p-1", title: "Custom Football Jersey — Home", subtitle: "Sublimated Set-In, Full Button Jersey", source: "cart" },
-                  { __pendingId: "p-2", title: "Custom Football Jersey — Away", subtitle: "Sublimated Set-In, 2-Button Jersey", source: "cart" },
-                ],
-              }
-            : s
-        );
-        setStores(withPending);
-        setActiveStoreId(firstId);
-        setDashboardTab("products");
-        setScreen("dashboard");
-        break;
-      }
-      case "dashboard-products-drafts": {
-        const withDrafts = seeded.map((s, i) =>
-          i === 0
-            ? {
-                ...s,
-                products: [
-                  { id: "pr-1", title: "Custom Football Jersey — Home", subtitle: "Sublimated Set-In, Full Button Jersey", status: "published", teamSetting: "team-required" },
-                  { id: "pr-2", title: "Custom Football Jersey — Away", subtitle: "Sublimated Set-In, 2-Button Jersey", status: "draft" },
-                  { id: "pr-3", title: "Performance Hoodie",          subtitle: "Sublimated Traditional, Full-Length, Elastic Cuff Pant", status: "draft" },
-                ],
-              }
-            : s
-        );
-        setStores(withDrafts);
-        setActiveStoreId(firstId);
-        setDashboardTab("products");
-        setScreen("dashboard");
-        break;
-      }
-      case "customizer":
-        setStores(seeded);
-        setActiveStoreId(firstId);
-        setScreen("customizer");
-        break;
-      case "my-carts":
-        setStores(seeded);
-        setActiveStoreId(firstId);
-        setScreen("my-carts");
-        break;
-      case "saved-designs":
-        setStores(seeded);
-        setActiveStoreId(firstId);
-        setScreen("saved-designs");
-        break;
-      default:
-        break;
-    }
-    // eslint-disable-next-line
-  }, [frameRoute]);
 
   const updateStore = (id, patch) => {
     setStores((arr) => arr.map((s) => s.id === id ? { ...s, ...patch } : s));
@@ -21486,41 +20732,6 @@ function App() {
     setToast("League deleted");
   };
 
-  const seedDummyData = () => {
-    setStores(makeSeededStores());
-    setActiveStoreId(null);
-    setLeagues(makeSampleLeagues());
-    setActiveLeagueId(null);
-    setActiveGroupId(null);
-    setScreen("overview");
-    setNavTab("overview");
-  };
-
-  const clearAll = () => {
-    setStores([]);
-    setLeagues([]);
-    setActiveLeagueId(null);
-    setActiveGroupId(null);
-    setActiveStoreId(null);
-    setScreen("empty");
-  };
-
-  const toggleSeed = (v) => {
-    setTweak("seedData", v);
-    if (v) seedDummyData(); else clearAll();
-  };
-
-  // Wipe everything — stores, leagues, active selection, and any running tour —
-  // and return to the empty state.
-  const clearAllData = () => {
-    setTweak("seedData", false);
-    setTourRun(false);
-    setLeagues([]);
-    setActiveLeagueId(null);
-    setActiveGroupId(null);
-    clearAll();
-    setToast("Cleared all dummy data");
-  };
 
   // The 6-step wizard collects compliance + tax in-flow (Step 4) and audits it
   // (Step 6), so deploying goes straight to the loading → finalize path. The
@@ -21554,18 +20765,6 @@ function App() {
     if (isFirstStore) setTourRun(true);
   };
 
-  // Tweak helper: spin up a blank fresh store and start the tour immediately,
-  // so the onboarding can be demoed without walking the whole create form.
-  const startOnboardingDemo = () => {
-    const id = "store-" + Date.now();
-    const newStore = { ...makePrefill(), id, __fresh: true, products: [], pendingProducts: [], revenue: 0 };
-    setStores((s) => [...s, newStore]);
-    setActiveStoreId(id);
-    setDashboardTab("general");
-    setScreen("dashboard");
-    persistFirstStore(true);
-    setTourRun(true);
-  };
 
   const handleCancel = () => setShowCancelModal(true);
 
@@ -21613,15 +20812,6 @@ function App() {
   const goStores = () => onTabChange("stores");
   const goLeagues = () => onTabChange("leagues");
 
-  // Toggling the access tweak should be immediately demonstrable: revoking it
-  // drops a user sitting in Team Stores back to the splash; granting it lets
-  // them in from the splash.
-  const setStoreAccess = (v) => {
-    setTweak("hasStoreAccess", v);
-    setGatePassed(false);
-    if (!v && TEAM_STORES_SCREENS.includes(screen)) { setNavTab("overview"); setScreen("gate"); }
-    if (v && (screen === "gate" || screen === "access-form" || screen === "access-pending")) { setNavTab("overview"); setScreen("overview"); }
-  };
   const unlockFromGate = (msg) => { setGatePassed(true); setNavTab("overview"); setActiveLeagueId(null); setActiveGroupId(null); setScreen("overview"); setToast(msg); };
 
   // Store-editor screens drop the storefront chrome entirely.
@@ -21633,29 +20823,11 @@ function App() {
   const inCreateFlow = screen === "form" || screen === "template" || screen === "template-repo";
   const guardNav = (fn) => { if (inCreateFlow) { setPendingNav(() => fn); setShowCancelModal(true); } else { fn(); } };
 
-  // ─── Overview mode short-circuit (top-level app only, never inside an iframe) ───
-  if (tweaks.overviewMode && !isFrameRoute) {
-    return (
-      <React.Fragment>
-        <OverviewGrid onExit={() => setTweak("overviewMode", false)} />
-        <TweaksPanel title="Tweaks">
-          <TweakSection label="View">
-            <TweakToggle label="Frame overview" value={tweaks.overviewMode} onChange={(v) => setTweak("overviewMode", v)} />
-            <TweakToggle label="Has Team Stores access" value={tweaks.hasStoreAccess} onChange={setStoreAccess} />
-            <TweakToggle label="Bypass compliance gate" value={tweaks.bypassGate} onChange={(v) => setTweak("bypassGate", v)} />
-            <TweakToggle label="Seed dummy data" value={tweaks.seedData} onChange={toggleSeed} />
-            <TweakButton label="Clear all dummy data" secondary onClick={clearAllData} />
-          </TweakSection>
-        </TweaksPanel>
-      </React.Fragment>
-    );
-  }
-
   // ─── No-access flow short-circuit ───
   // The gate, the application form, and the manual-review pending state are
   // full-viewport standalone pages (no prolook.com shell) — they sit BETWEEN
   // the brand site and the tools.
-  if ((screen === "gate" || screen === "access-form" || screen === "access-pending" || screen === "stripe-verify") && !isFrameRoute) {
+  if (screen === "gate" || screen === "access-form" || screen === "access-pending" || screen === "stripe-verify") {
     return (
       <React.Fragment>
         {screen === "gate" && (
@@ -21696,17 +20868,6 @@ function App() {
           />
         )}
         <Toast message={toast} onDone={() => setToast(null)} />
-        <TweaksPanel title="Tweaks">
-          <TweakSection label="Access">
-            <TweakToggle label="Has Team Stores access" value={tweaks.hasStoreAccess} onChange={setStoreAccess} />
-            <TweakToggle label="Bypass compliance gate" value={tweaks.bypassGate} onChange={(v) => setTweak("bypassGate", v)} />
-          </TweakSection>
-          <TweakSection label="No-access flow">
-            <TweakButton label="▶  Gate landing" onClick={() => setScreen("gate")} />
-            <TweakButton label="▶  Business details form" onClick={() => setScreen("access-form")} />
-            <TweakButton label="▶  Stripe verification" onClick={() => setScreen("stripe-verify")} />
-          </TweakSection>
-        </TweaksPanel>
       </React.Fragment>
     );
   }
@@ -21957,7 +21118,7 @@ function App() {
       <Toast message={toast} onDone={() => setToast(null)} />
 
       <OnboardingChecklist
-        run={tourRun && !isFrameRoute && !tweaks.overviewMode}
+        run={tourRun}
         store={activeStore}
         screen={screen}
         accent={tweaks.checklistAccent}
@@ -21968,76 +21129,12 @@ function App() {
       />
 
       <WelcomeSSOModal
-        open={showWelcome && !isFrameRoute && !tweaks.overviewMode}
+        open={showWelcome}
         originId={ssoOriginId}
         multiBrand={tweaks.ssoMultiBrand}
         onConfirm={confirmWelcome}
       />
 
-      <TweaksPanel title="Tweaks">
-        <TweakSection label="Access">
-          <TweakToggle label="Has Team Stores access" value={tweaks.hasStoreAccess} onChange={setStoreAccess} />
-          <TweakToggle label="Bypass compliance gate" value={tweaks.bypassGate} onChange={(v) => setTweak("bypassGate", v)} />
-        </TweakSection>
-        <TweakSection label="Auto sign-in welcome">
-          <TweakButton label="▶  Preview welcome modal" onClick={() => setShowWelcome(true)} />
-          <TweakToggle label="Multi-brand account" value={tweaks.ssoMultiBrand} onChange={(v) => setTweak("ssoMultiBrand", v)} />
-          <TweakToggle label="Show on session start" value={tweaks.ssoWelcome} onChange={(v) => setTweak("ssoWelcome", v)} />
-          <TweakSelect label="Origin brand" value={tweaks.ssoOriginBrand}
-            options={ACCESSIBLE_CUSTOMIZERS.map((id) => ({ value: id, label: CUSTOMIZER_BRANDS[id].name }))}
-            onChange={(v) => setTweak("ssoOriginBrand", v)} />
-        </TweakSection>
-        <TweakSection label="View">
-          <TweakToggle label="Frame overview" value={tweaks.overviewMode} onChange={(v) => setTweak("overviewMode", v)} />
-          <TweakToggle label="Overview empty state" value={tweaks.overviewEmpty} onChange={(v) => setTweak("overviewEmpty", v)} />
-          <TweakToggle label="Zero state usability test" value={tweaks.zeroState} onChange={(v) => setTweak("zeroState", v)} />
-          <TweakToggle label="Seed dummy data" value={tweaks.seedData} onChange={toggleSeed} />
-          <TweakButton label="Clear all dummy data" secondary onClick={clearAllData} />
-        </TweakSection>
-        <TweakSection label="Team Stores portal">
-          <TweakButton label="▶  Preview portal landing" onClick={() => { setNavTab("overview"); setScreen("portal"); }} />
-          <TweakRadio label="Hero treatment" value={tweaks.portalHero}
-            options={[{ value: "cinematic", label: "Cinematic" }, { value: "split", label: "Split panel" }]}
-            onChange={(v) => setTweak("portalHero", v)} />
-          <TweakRadio label="Headline" value={tweaks.portalHeadline}
-            options={[{ value: "fulfillment", label: "Total fulfillment" }, { value: "teamstores", label: "Team stores" }, { value: "geared", label: "Geared up" }]}
-            onChange={(v) => setTweak("portalHeadline", v)} />
-          <TweakRadio label="Gateway CTA" value={tweaks.portalCta}
-            options={[{ value: "manager", label: "Store Manager" }, { value: "dashboard", label: "Dashboard" }]}
-            onChange={(v) => setTweak("portalCta", v)} />
-          <TweakRadio label="CTA color" value={tweaks.portalCtaColor}
-            options={[{ value: "black", label: "Black" }, { value: "red", label: "Red" }]}
-            onChange={(v) => setTweak("portalCtaColor", v)} />
-        </TweakSection>
-        <TweakSection label="Create-store wizard">
-          <TweakButton label="▶  Open create wizard" onClick={() => { setPresetData(makePrefill()); setTemplateMode(false); setScreen("form"); }} />
-          <TweakButton label="▶  Add Store (interstitial)" onClick={() => { setPresetData(makePrefill()); setTemplateMode(false); setShowTemplateModal(true); }} />
-          <TweakButton label="▶  Open template workspace" onClick={() => { setPresetData(makePrefill()); setScreen("template"); }} />
-          <TweakButton label="▶  Template repository (tabs)" onClick={() => { setPresetData({}); setScreen("template-repo"); }} />
-          <TweakButton label="▶  Create Template modal" onClick={() => setCreateTplStore(makeSeededStores()[0])} />
-          <TweakRadio label="Template layout" value={tweaks.templateLayout}
-            options={[{ value: "sidebar", label: "Sidebar" }, { value: "stacked", label: "Stacked" }]}
-            onChange={(v) => setTweak("templateLayout", v)} />
-          <TweakRadio label="Accent" value={tweaks.wizardAccent}
-            options={[{ value: "red", label: "PROLOOK Red" }, { value: "navy", label: "Navy" }]}
-            onChange={(v) => setTweak("wizardAccent", v)} />
-          <TweakSlider label="Projected athletes" min={10} max={60} step={1}
-            value={tweaks.wizardAthletes} onChange={(v) => setTweak("wizardAthletes", v)} />
-        </TweakSection>
-        <TweakSection label="Onboarding checklist">
-          <TweakButton label="▶  Start onboarding demo" onClick={startOnboardingDemo} />
-          <TweakRadio label="Accent" value={tweaks.checklistAccent}
-            options={[{ value: "red", label: "Red" }, { value: "navy", label: "Navy" }, { value: "green", label: "Green" }]}
-            onChange={(v) => setTweak("checklistAccent", v)} />
-          <TweakRadio label="Position" value={tweaks.checklistPosition}
-            options={[{ value: "right", label: "Bottom right" }, { value: "left", label: "Bottom left" }]}
-            onChange={(v) => setTweak("checklistPosition", v)} />
-          <TweakToggle label="Run on next new store" value={isFirstStore} onChange={persistFirstStore} />
-          {activeStore && !tourRun && (
-            <TweakButton label="Replay checklist on this store" secondary onClick={() => { try { localStorage.removeItem("prolook_checklist_dismissed_" + activeStore.id); } catch (e) {} persistFirstStore(true); setTourRun(true); }} />
-          )}
-        </TweakSection>
-      </TweaksPanel>
     </div>
   );
 }
