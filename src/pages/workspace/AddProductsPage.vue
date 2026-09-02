@@ -4,7 +4,7 @@
     <div class="wx-step1-basics-27">
       <h2 class="wx-add-products-page-5">Add Products</h2>
       <p class="wx-add-products-page-6">
-        Pull products from your saved designs and carts, or customize a new one. Each item confirms its application sizes before it's added to the store.
+        {{ INT ? "Pull products from the Marucci catalog, the Product Vault, your saved designs and carts, or customize a new one. Each item confirms its application sizes before it's added to the store." : "Pull products from your saved designs and carts, or customize a new one. Each item confirms its application sizes before it's added to the store." }}
       </p>
       <div v-if="customizer" class="wx-add-products-page-7">
         <span class="wx-add-products-page-8">Source</span>
@@ -20,6 +20,27 @@
         <button v-for="t in TABS" :key="t.k" type="button" @click="subtab = t.k" :style="{ background: subtab === t.k ? '#fff' : 'transparent', color: subtab === t.k ? '#0e0e10' : '#6b6b72', boxShadow: subtab === t.k ? '0 1px 3px rgba(20,20,30,.12)' : 'none' }" class="wx-step3-products-3">{{ t.l }}<span v-if="t.isNew" class="wx-step3-products-4">NEW</span></button>
       </div>
 
+      <div v-if="subtab === 'mcatalog'" class="wx-add-products-page-12">
+        <SavedAssetCard v-for="c in MARUCCI_CATALOG" :key="c.id" kind="design" accent="#e1251b"
+          :title="c.title" :subtitle="c.sku + ' · ' + c.cat + ' · Cost ' + c.cost" :photo="c.photo" :letter="c.letter"
+          :badge="c.oos ? 'Out of stock' : null"
+          :committed="committedIds.has(c.id)" :on-add="() => addCatalogItem(c)"
+          :on-edit="() => {}" :on-remove="() => {}" />
+      </div>
+      <template v-if="subtab === 'vault'">
+        <div v-if="vaultItems.length === 0" class="wx-step3-products-22">Nothing vaulted yet — save a decorated product to the Vault from any store to reuse it here.</div>
+        <div v-else>
+          <input :value="vaultQ" @input="vaultQ = $event.target.value" placeholder="Search by name or SKU" class="wx-step3-products-23" />
+          <div v-if="vaultShown.length === 0" class="wx-tmaccess-section-7">No Vault items match “{{ vaultQ }}” — try a product name or exact SKU.</div>
+          <div class="wx-add-products-page-12">
+            <SavedAssetCard v-for="v in vaultShown" :key="v.id" kind="design" accent="#e1251b"
+              :title="v.title" :subtitle="(v.refPrice != null ? 'ref. $' + v.refPrice.toFixed(2) + ' · ' : '') + v.deco" :photo="v.photo" :letter="v.letter"
+              :badge="vaultReason(v)" :disabled-reason="vaultReason(v)"
+              :committed="committedIds.has(v.id)" :on-add="() => addVaultItem(v)"
+              :on-edit="() => {}" :on-remove="() => {}" />
+          </div>
+        </div>
+      </template>
       <div v-if="subtab === 'designs'" class="wx-add-products-page-12">
         <SavedAssetCard v-for="d in WIZARD_SAVED_DESIGNS" :key="d.id" kind="design" accent="#e1251b"
           :title="d.title" :subtitle="d.block || `${d.sport} · ${d.category}`" :photo="d.photo"
@@ -118,6 +139,9 @@
 // Add Products repository page (mirrors Step 2 of the store-creation wizard).
 // The inline dashedAddCard element is expanded per call site.
 import { WIZARD_SAVED_DESIGNS, WIZARD_SAVED_CARTS } from "../../components/workspace/wizard/wizard-shared.js";
+import { INTEGRATION } from "../../components/workspace/integration.js";
+import { MARUCCI_CATALOG } from "../../components/workspace/products/marucci-catalog.js";
+import { vaultSearch } from "../../components/workspace/vault/vault-shared.js";
 import { defaultPricing } from "../../components/workspace/product-config/product-photos.js";
 import { defaultApplicationSizes } from "../../components/workspace/product-config/application-sizes.js";
 import { IconX } from "../../components/workspace/icons.js";
@@ -152,15 +176,27 @@ export default {
       custWizStep: 0,
       custSport: null,
       custProduct: null,
-      WIZARD_SAVED_DESIGNS, WIZARD_SAVED_CARTS,
-      TABS: [
-        { k: "designs", l: "Saved Designs" },
-        { k: "carts", l: "Saved Carts" },
-        { k: "custom", l: "Customize" },
-      ],
+      vaultQ: "",
+      WIZARD_SAVED_DESIGNS, WIZARD_SAVED_CARTS, MARUCCI_CATALOG,
+      INT: INTEGRATION.on,
+      TABS: INTEGRATION.on
+        ? [
+          { k: "mcatalog", l: "Marucci Catalog", isNew: true },
+          { k: "vault", l: "Product Vault", isNew: true },
+          { k: "designs", l: "Saved Designs" },
+          { k: "carts", l: "Saved Carts" },
+          { k: "custom", l: "Customize" },
+        ]
+        : [
+          { k: "designs", l: "Saved Designs" },
+          { k: "carts", l: "Saved Carts" },
+          { k: "custom", l: "Customize" },
+        ],
     };
   },
   computed: {
+    vaultItems() { return (typeof window !== "undefined" && window.__vaultItems) || []; },
+    vaultShown() { return vaultSearch(this.vaultItems, this.vaultQ); },
     committedIds() {
       return new Set(this.staged.map((s) => s.srcId).filter(Boolean));
     },
@@ -215,6 +251,18 @@ export default {
     },
     addCart(c) {
       this.beginAdd(c.items.map((it) => ({ id: `wc-${it.id}`, srcId: c.id, title: it.title, style: "From " + c.name, photo: it.photo, adult: it.adult, youth: it.youth, teamProfit: it.teamProfit })));
+    },
+    addVaultItem(v) {
+      this.beginAdd([{ id: "wv-" + v.id, srcId: v.id, title: v.title, style: v.source + " · from Product Vault", srcKind: "vault", photo: v.photo, letter: v.letter, brand: v.brand, source: v.source, category: v.category, stock: "in", deco: "approved", decoratable: true }]);
+    },
+    addCatalogItem(c) {
+      this.beginAdd([{ id: "wm-" + c.id, srcId: c.id, title: c.title, sku: c.sku, style: c.sku + " · blank — supplier cost " + c.cost, photo: c.photo, letter: c.letter, brand: c.sku.startsWith("V") ? "Victus" : "Marucci", source: "Marucci stock", category: c.cat, stock: c.oos ? "out" : "in", deco: "none", decoratable: c.dec }]);
+    },
+    vaultReason(v) {
+      // In the original, `store` is the component's prop (`storeProxy` never
+      // resolves) — entitlement comes from the store or the default list.
+      const entitled = (this.store || {}).entitledBrands || ["Marucci", "Victus", "Prolook"];
+      return v.discontinued ? "SKU discontinued" : !entitled.includes(v.brand) ? "Not entitled to " + v.brand : null;
     },
     openCustomizer() {
       this.customizerOpen = true; this.custWizStep = 0; this.custSport = null; this.custProduct = null;

@@ -1,0 +1,10 @@
+# Netlify deployment config for the Team Store MVP demo.
+#
+# Multi-page Vue app (no router — five real entry pages), so no SPA
+# history-mode redirect is needed: deep URLs and refreshes hit real files.
+# The build copies the runtime-referenced asset folders (assets/,
+# storefront-assets/, styles/, _ds/) into dist/ because their URLs are
+# constructed at runtime and invisible to the bundler.
+[build]
+  command = "npm run build"
+  publish = "dist"

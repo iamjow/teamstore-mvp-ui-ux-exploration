@@ -13,7 +13,7 @@
           </template>
           <span v-else class="wx-store-list-5">{{ activeLeague.name.toUpperCase() }}</span>
         </div>
-        <h1 class="wx-store-list-6">{{ activeGroup ? activeGroup.name : activeLeague.name }}</h1>
+        <h1 :class="INT ? 'wx-store-list-23' : 'wx-store-list-6'">{{ activeGroup ? activeGroup.name : activeLeague.name }}</h1>
         <div class="wx-store-list-7">
           <span class="wx-empty-state-5"><IconStore :size="16" /> {{ storeCount }} {{ storeCount === 1 ? "Store" : "Stores" }}</span>
           <span class="wx-empty-state-5"><IconDollar :size="16" :style="{ color: '#1f9d55' }" /><span class="wx-store-list-8">${{ formatMoney(totalRevenue) }}</span></span>
@@ -101,6 +101,7 @@ import ListToolbar from "../../components/workspace/ListToolbar.vue";
 import ListPageHeader from "../../components/workspace/ListPageHeader.vue";
 import GroupCard from "../../components/workspace/stores/GroupCard.vue";
 import StoreCard from "../../components/workspace/stores/StoreCard.vue";
+import { INTEGRATION } from "../../components/workspace/integration.js";
 
 export default {
   name: "WxStoreList",
@@ -115,6 +116,7 @@ export default {
   },
   data() {
     return {
+      INT: INTEGRATION.on,
       ownership: "all",
       sort: "Name (A-Z)",
       filter: "All",

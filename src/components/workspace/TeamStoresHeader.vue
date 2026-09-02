@@ -24,6 +24,7 @@
 // centered OVERVIEW / STORES nav, and a MY ACCOUNT affordance on the right.
 import { BrandMark, IconUser } from "./icons.js";
 import NavTabs from "./NavTabs.vue";
+import { INTEGRATION } from "./integration.js";
 
 export default {
   name: "WxTeamStoresHeader",
@@ -36,12 +37,20 @@ export default {
     accountName: {},
   },
   data() {
+    // The integrated fork adds the PRODUCT VAULT tab between STORES and SETTINGS.
     return {
-      tabs: [
-        { id: "overview", label: "OVERVIEW" },
-        { id: "stores", label: "STORES" },
-        { id: "wsettings", label: "SETTINGS" },
-      ],
+      tabs: INTEGRATION.on
+        ? [
+          { id: "overview", label: "OVERVIEW" },
+          { id: "stores", label: "STORES" },
+          { id: "vault", label: "PRODUCT VAULT" },
+          { id: "wsettings", label: "SETTINGS" },
+        ]
+        : [
+          { id: "overview", label: "OVERVIEW" },
+          { id: "stores", label: "STORES" },
+          { id: "wsettings", label: "SETTINGS" },
+        ],
     };
   },
   methods: {

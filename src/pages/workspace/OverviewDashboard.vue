@@ -3,7 +3,7 @@
   <div v-if="isEmpty" class="wx-overview-dashboard-1">
     <div class="wx-overview-dashboard-2">
       <div>
-        <h1 :style="{ color: OV_INK }" class="wx-overview-dashboard-3">Overview</h1>
+        <h1 :style="{ color: OV_INK }" :class="INT ? 'wx-overview-dashboard-83' : 'wx-overview-dashboard-3'">Overview</h1>
         <div :style="{ color: OV_MUTED }" class="wx-overview-dashboard-4">Launch your first store to start tracking performance</div>
       </div>
       <div class="wx-empty-state-7">
@@ -277,6 +277,7 @@ import RevenueChart from "../../components/workspace/overview/RevenueChart.vue";
 import OrderingWindowRow from "../../components/workspace/overview/OrderingWindowRow.vue";
 import TopSortHead from "../../components/workspace/overview/TopSortHead.vue";
 import RosterBankRow from "../../components/workspace/overview/RosterBankRow.vue";
+import { INTEGRATION } from "../../components/workspace/integration.js";
 import StoreScopeSelector from "../../components/workspace/overview/StoreScopeSelector.vue";
 import FrequentlyVisitedShelf from "../../components/workspace/overview/FrequentlyVisitedShelf.vue";
 
@@ -294,6 +295,7 @@ export default {
   },
   data() {
     return {
+      INT: INTEGRATION.on,
       search: "",
       scope: new Set(),
       profitScale: "month",

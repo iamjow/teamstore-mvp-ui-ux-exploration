@@ -1,11 +1,11 @@
 {
   "name": "team-store-mvp",
-  "version": "1.14.0",
+  "version": "1.23.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && cp -R assets storefront-assets styles _ds dist/",
     "preview": "vite preview"
   },
   "dependencies": {

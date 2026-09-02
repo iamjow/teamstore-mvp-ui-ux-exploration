@@ -59,7 +59,8 @@
 import Modal from "../Modal.vue";
 import Button from "../Button.vue";
 
-function seedTmInvites(store) {
+// Exported: pteHasActiveTM (products/pte-shared.js) reads the same invite store.
+export function seedTmInvites(store) {
   window.__tmInvites = window.__tmInvites || [];
   if (!window.__tmInvites.some((i) => i.storeId === store.id)) {
     const nm = store.storeTitle || store.teamName || "Team Store";

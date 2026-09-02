@@ -1,5 +1,6 @@
 <template>
-<div>
+<!-- Multi-root template: the page and the two modal overlays are top-level
+     siblings, matching the original markup (no added wrapper). -->
 <div class="tsl-page">
 
   <!-- top bar -->
@@ -241,7 +242,7 @@
       <span class="tsl-footer-name">TEAM STORES</span>
     </div>
     <div class="tsl-footer-links">
-      <a href="Team%20Store%20Storefront.dc.html" class="tsl-footer-link">
+      <a href="storefront.html" class="tsl-footer-link">
         See a live team store
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
       </a>
@@ -397,7 +398,6 @@
 
   </div>
 </div>
-</div>
 </template>
 
 <script>
@@ -503,7 +503,7 @@ export default {
     },
 
     gotoWorkspace(brandId, noAccess) {
-      const base = encodeURI("Team Stores Workspace.dc.html");
+      const base = encodeURI("workspace.html");
       window.location.href = base + "?brand=" + brandId + (noAccess ? "&access=none" : "");
     },
 

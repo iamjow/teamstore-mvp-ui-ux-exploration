@@ -8,12 +8,17 @@ authoritative until the final cutover phase.
 
 Scope note: conversion works from `workspace-app.jsx`. The third-party
 variant (`workspace-app-integrated.jsx`) shares ~95% of its code; its deltas
-get folded in at the cutover phase unless directed otherwise.
+were folded in at phase 13 behind the `integration.js` runtime flag — one Vue
+codebase, two entries (`src/workspace-main.js` /
+`src/workspace-integrated-main.js`). **CONVERSION COMPLETE (1.19.0)** — both
+`.dc.html` workspace pages mount the Vue apps; the React .jsx files are
+retained only as the parity-harness reference sources.
 
 ## Verification
 
 ```
-node tests/parity-workspace.mjs
+node tests/parity-workspace.mjs             # standard build vs workspace-app.jsx
+node tests/parity-workspace-integrated.mjs  # integrated fork vs workspace-app-integrated.jsx
 ```
 
 Renders the ORIGINAL React components (extracted from workspace-app.jsx by
@@ -81,6 +86,48 @@ SSR only proves markup parity.
   move multi-statement handlers to methods (RosterTab.deleteCurrentRoster).
 - **Post-mount state seeding** (mounted + non-immediate watch) also applies to
   gate-driven modals (AssignManagersModal) — never `immediate: true`.
+- **React-element `product.thumbnail`** → plain `{photo, alt}` descriptor set
+  by the producer (ProductsTab/commitStaged) and rendered via `<CatalogPhoto>`
+  at every consumer site (ConfigureProduct, ProductCard, EditProductDrawer,
+  ProductMiniThumb, BundleThumbCollage, PteThumb) — never store vnodes in data.
+- **Keyframes for mounted-only `<style>` injection** must live in a data
+  property (`{{ kebabCss }}`) — a template literal inside `{{ }}` dies on the
+  CSS's own `}}` (mustache terminates early).
+- **Vendor-prefixed style keys** need the literal `"-webkit-appearance"` form
+  in :style objects — camelCase `WebkitAppearance` loses the leading dash in
+  Vue SSR while React keeps it.
+- **Column-def render functions** (`render: (o, store) => <el>`): keep the
+  column arrays as plain data with h()-vnode render fns and render them via
+  the `RenderCell` functional component (orders-columns.js) — never store
+  component instances or pre-built vnodes.
+- **React `{...props}` spread onto a child component** (ManageStoreWorkspace →
+  Dashboard) → `v-bind="$props"`.
+- **The two-file React fork** → one Vue codebase + the `integration.js` module
+  flag (`INTEGRATION.on`), set by each entry BEFORE mount via
+  `integration-enable.js` as the FIRST import (so module-scope seeds like
+  vault-shared's `window.__vaultItems` evaluate in the right mode). Components
+  read the flag in `data()` as `INT` and branch markup/classes on it.
+- **No-deps React effects** (re-run every render: `__openMyCarts`,
+  `__vaultDeployTarget`) → register in `mounted()` AND `updated()`, delete in
+  `beforeUnmount()`.
+- **Accepted no-op divergences** (markup/behavior identical, code not
+  duplicated): StoreWorkspaceBar keeps the standard build's dead menu state +
+  outside-click listener in both modes; `buildWizardData` always emits
+  `_fromVault: false` on the standard build; WizardStepper carries the
+  integrated `preDone` logic, inert with its default `[]`.
+- **Dead-code not carried** (post-cutover symbol audit, 2026-08-20 — defined
+  in the React sources but referenced nowhere in either file): `Radio`
+  (workspace-app.jsx:14368), `SmileIcon` (15312), and the integrated file's
+  `vaultBtnGhost`/`vaultBtnDanger` style consts (the vault modal buttons use
+  the extracted `wx-platform-vault-body-vault-btn-*` classes instead; only
+  `vaultBtnInk` is live and is carried). Every other top-level symbol
+  (673 standard / 685 integrated) has a Vue counterpart, and the parity
+  extraction slices cover 100% of both files (only leading blank lines and
+  the `window.App = App` mount line sit outside them).
+- **Parity determinism**: both harnesses re-seed `Math.random` with the same
+  LCG before each side's render (seed-store revenue fallbacks); the App-root
+  case renders the initial overview screen only (deeper screens are covered by
+  their own page-level cases).
 
 ## Asset map & phase ledger
 
@@ -95,12 +142,12 @@ SSR only proves markup parity.
 | 7 | 17, 18 | 562 | Launch flow modals; Settings edit modals | **DONE** — `launch/` + `settings-modals/` component folders, 112/112 parity. Edit modals seed form state post-mount (mounted + watch) matching React's render-then-effect order. LiveStoreControls preserves the original's setStatusOpen ReferenceError bug verbatim. |
 | 8a | 6 + 19 (part) | ~1600 | Workspace chrome (asset 6 — was missing from the original ledger; ManageStoreWorkspace itself deferred with Dashboard), dashboard Reports tab (RepStatCard/RepPanel/TeamProfitChart/FundraisingReport+modal/PayoutsTab), TabDot+badges, legacy OrdersTab, EmptyTabState, FloatingActionBar, SelectApplicationSizeModal, AddProductsPage + ChooseCustomizerModal | **DONE** — `store-workspace/` + `dashboard/` folders, 128/128 parity |
 | 8b | 19 (rest) | ~3600 | Roster system (RosterTab, bank zones, TeamCanvasView, roster home/groups/tables, PlayerDrawer, share/upload modals, TeamManagerMapping), OrderWindowScheduler + OW components, GeneralInfo + DetailCard/Row/Field, makeRosterOrg | **DONE** — `roster/` + `settings/` folders, 219/219 parity. Pulled forward: asset-22 STATUS_STYLES (`orders/status-styles.js` — phase 10 imports it) and asset-28 SettingsToggle/NumberSelectionCard/RepeatingCloseBlock/TMAccessSection (`settings/` — phase 12 imports them). |
-| 8c | 19 (deferred) | ~900 | ProductsTab (needs asset 20/21/28 PTE views — lands with phase 9), Dashboard shell + ManageStoreWorkspace (need OrdersTabV2 from asset 22 — land with phase 10) | pending |
-| 9 | 20, 21 | 2808 | Products flow + bundles | pending |
-| 10 | 22 + 13b | ~2230 | Orders tab (tables, drawer) + the deferred cross-store orders half of asset 13 (OrdersOverview, CrossStorePending, OrdersOverviewToolbar, buildCrossStoreOrders — they depend on asset-22's AllOrdersExperience/OrderDetailDrawer/ProductCell/StatusBadge/etc.) | pending |
-| 11 | 24, 25 | ~645 | My Carts, Saved Designs (asset 23 already done in phase 6) | pending |
-| 12 | 27, 28a | ~1200 | Onboarding checklist; AccountProfile/WelcomeSSOModal | pending |
-| 13 | 28b | ~1700 | App root state machine, workspace entry (`workspace.html`), integrated-file deltas, cutover | pending |
+| 8c | 19 (deferred) | ~900 | ProductsTab (**DONE with phase 9**), Dashboard shell + ManageStoreWorkspace + AddProductChoices/AddProductModal (**DONE with phase 10**) | **DONE** |
+| 9 | 20, 21 (+ asset-28 PTE views, asset-22 SubNavChips/CountBadge) | 2808+~1100 | Products flow + bundles + ProductsTab + PTE table/views | **DONE** — `products/` folder (35 SFCs + 4 helper modules) + shared SubNavChips/CountBadge, 277/277 parity. Pulled forward: pte-shared.js incl. isMultiSourceStore (phase 10/12 import it); CatalogPolicySection stays with phase 12. |
+| 10 | 22 + 13b (+ Dashboard/ManageStoreWorkspace/AddProduct* from 19/6, SectionSideNav/StoreSettingsNav/CatalogPolicySection from 28) | ~2230+~1000 | Orders tab (tables, drawer, pending containers, submit flow) + cross-store orders + Dashboard shell + ManageStoreWorkspace + AddProductChoices/AddProductModal | **DONE** — `orders/` folder (49 files) + Dashboard/ManageStoreWorkspace/OrdersOverview pages, 341/341 parity. Column-def `render` fns → h()-vnode fns consumed via the RenderCell functional bridge (orders-columns.js). |
+| 11 | 24, 25 | ~645 | My Carts, Saved Designs (asset 23 already done in phase 6) | **DONE** — `carts/` + `designs/` folders + MyCarts/SavedDesigns pages, 359/359 parity |
+| 12 | 27, 28a | ~1200 | Onboarding checklist; AccountProfile/WelcomeSSOModal; WorkspaceSettings (Emails/Categories); TeamManagerPortal | **DONE** — `checklist/` folder + AccountProfile/WorkspaceSettings/TeamManagerPortal pages + EmailsSection/CategoriesSection/ProfileReadField/WelcomeSSOModal, 378/378 parity. workspace-globals.js seeds window.__prodCats (phase-13 entry must import it). |
+| 13 | 28b | ~1700 | App root state machine, workspace entry (`workspace.html`), integrated-file deltas, cutover | **DONE** — WorkspaceApp.vue + workspace-seeds.js; integrated fork via `integration.js` flag (WorkspaceAppIntegrated.vue, seeds-integrated, `vault/` folder, ~26 flag-gated component branches); both .dc.html files cut over to the Vue entries. 379/379 standard + 385/385 integrated parity (`tests/parity-workspace-integrated.mjs`). |
 
 Dependency rule: later phases import earlier units. Within a phase, convert
 bottom-up (leaf components first).
@@ -109,5 +156,12 @@ bottom-up (leaf components first).
 
 - Reusable primitives/icons → `src/components/workspace/`
 - Screen-level components → `src/pages/workspace/` (from phase 2 on)
-- The Vue workspace stays unmounted (no entry HTML) until phase 13 cutover;
-  until then `Team Stores Workspace.dc.html` + React remain the live app.
+- Live entries since the phase-13 cutover (the `.dc.html` filenames are the
+  canonical URLs — cross-page navigation hardcodes them; the clean-named
+  duplicates workspace.html/workspace-integrated.html/storefront.html were
+  cutover scaffolding, removed at 1.22.2):
+  `Team Stores Workspace.dc.html` → `src/workspace-main.js` → WorkspaceApp.vue;
+  `Team Stores Workspace - Third Party Integration.dc.html` →
+  `src/workspace-integrated-main.js` → WorkspaceAppIntegrated.vue. Both
+  entries import `settings/workspace-globals.js` (window.__prodCats); the
+  integrated entry imports `integration-enable.js` first.

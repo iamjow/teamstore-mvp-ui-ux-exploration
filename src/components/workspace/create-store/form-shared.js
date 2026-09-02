@@ -147,5 +147,8 @@ export function buildWizardData(presetData) {
     _fromUserTemplate: !!p._fromUserTemplate,
     _templateName: p._templateName || "",
     _templateBlocks: p._templateBlocks || null,
+    // Vault-launch flow marker (Product Vault → "Start store with selected") —
+    // integrated fork; always false on the standard build.
+    _fromVault: !!p._fromVault,
   };
 }

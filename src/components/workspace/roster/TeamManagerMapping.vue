@@ -3,7 +3,8 @@
     <div class="wx-team-manager-mapping-2">
       <div class="wx-manage-store-workspace-4">
         <div class="wx-empty-state-7">
-          <h2 class="wx-team-manager-mapping-3">TEAM MANAGER &amp; ORDER FULFILLMENT MAPPING</h2>
+          <h2 v-if="INT" class="wx-general-info-22">Team manager &amp; order fulfillment mapping</h2>
+          <h2 v-else class="wx-team-manager-mapping-3">TEAM MANAGER &amp; ORDER FULFILLMENT MAPPING</h2>
           <span class="wx-team-manager-mapping-4">SHIP TO TEAM MANAGER</span>
         </div>
         <div class="wx-team-manager-mapping-5">
@@ -187,6 +188,7 @@ import IconVan from "./IconVan.vue";
 import MgrSrcBadge from "./MgrSrcBadge.vue";
 import { rInitials } from "../roster-seeds.js";
 import { rTint, formatPhone, managerComplete, effectiveManagerFor, leagueManagerName } from "./roster-org.js";
+import { INTEGRATION } from "../integration.js";
 
 export default {
   name: "WxTeamManagerMapping",
@@ -194,6 +196,7 @@ export default {
   props: { store: {}, org: {}, setOrg: Function, focus: {} },
   data() {
     return {
+      INT: INTEGRATION.on,
       openId: this.org.groups[0] ? this.org.groups[0].id : null,
       toast: null,
       autoSwitched: null, // { gid } — set by jump-in auto-switch

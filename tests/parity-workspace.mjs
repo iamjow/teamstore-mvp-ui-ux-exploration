@@ -31,7 +31,7 @@ global.document = {
 };
 
 // ── load ORIGINAL React assets 1+2 from workspace-app.jsx ──
-const src = fs.readFileSync("workspace-app.jsx", "utf8");
+const src = fs.readFileSync("_reference/workspace-app.jsx", "utf8");
 const a1 = src.indexOf("/* ===== ASSET 1 ");
 const a16 = src.indexOf("/* ===== ASSET 16 ");
 const a17 = src.indexOf("/* ===== ASSET 17 ");
@@ -45,15 +45,9 @@ const seedEndAnchor = src.indexOf("function bankSeedCounts(seed)");
 const seedEnd = src.indexOf("\n", seedEndAnchor);
 const ibStart = src.indexOf("function IconBankInbox({ size = 18, style }) {");
 const ibEnd = src.indexOf("function BankZonePlaceholder");
-// asset-20 cluster (defaultApplicationSizes → ModalConfigSections →
-// ConfirmSizesModal → SizeRow → defaultPricing → ProfitInput → Radio → InfoTooltip)
-const cfgStart = src.indexOf("function defaultApplicationSizes()");
-const cfgEnd = src.indexOf("// ─────────── Products list — DRAFTS / PUBLISHED ───────────");
-// asset-20/21 leaves (product photos + DefaultProductThumb, BundleToggle)
-const ppStart = src.indexOf("const PRODUCT_PHOTOS = [");
-const ppEnd = src.indexOf("const SmileIcon");
-const btStart = src.indexOf("function BundleToggle({ on, onChange })");
-const btEnd = src.indexOf("// ─────────── BundleEditBody ───────────");
+// phase 9 replaced the piecemeal asset-20/21 leaf slices (cfg cluster,
+// PRODUCT_PHOTOS, BundleToggle) with the full asset 20+21 range below.
+const a22 = src.indexOf("/* ===== ASSET 22 ");
 // asset-19 phase-8a slices: dashboard chrome/stats/payouts + AddProducts page,
 // and the FloatingActionBar/EmptyTabState cluster
 const d19Start = a19;
@@ -65,24 +59,54 @@ const fabEnd = src.indexOf("function formatStoreDate(iso)");
 // FloatingActionBar slice), formatStoreDate → GeneralInfo (after the fab
 // slice through the asset-20 marker), the asset-22 STATUS_STYLES leaf, and
 // the asset-28 settings leaves (SettingsToggle → TMAccessSection)
-const stStart = src.indexOf("const STATUS_STYLES = {");
-const stEnd = src.indexOf("// Human-readable definition");
-const setStart = src.indexOf("// Small iOS-style toggle used across the new settings sections.");
-const setEnd = src.indexOf("// ── 3.1 Emails");
-if ([a1, a16, a17, a19, a20, a23, a24, seedStart, seedEndAnchor, ibStart, ibEnd, cfgStart, cfgEnd, ppStart, ppEnd, btStart, btEnd, d19End, fabStart, fabEnd, stStart, stEnd, setStart, setEnd].includes(-1)) throw new Error("asset markers not found");
+// phase-10 widened the phase-8b/9 slices: full asset 22 replaces the
+// STATUS_STYLES + SubNavChips leaf slices; the PTE slice now runs through
+// CatalogPolicySection (up to the `window.App = App` tail, which references
+// the not-yet-converted App); the settings slice starts at the SETTINGS
+// EXPANSION marker so SectionSideNav/StoreSettingsNav are included; the
+// asset-19 tail slice now covers AddProductChoices/AddProductModal.
+// phase-11: assets 24 (My Carts) + 25 (Saved Designs)
+const a27 = src.indexOf("/* ===== ASSET 27 ");
+// phase-12: asset 27 (checklist) + 28a (profile/SSO region up to App, and the
+// settings-expansion tail through WorkspaceSettings/TeamManagerPortal)
+const a28 = src.indexOf("/* ===== ASSET 28 ");
+const appStart = src.indexOf("function App() {");
+const setStart = src.indexOf("/* ===== SETTINGS EXPANSION");
+const setEnd = src.length;
+const pteStart = src.indexOf("// Zinc-ramp literals match the PROLOOK DS tokens");
+const pteEnd = src.indexOf("window.App = App;");
+if ([a1, a16, a17, a19, a20, a22, a23, a24, a27, a28, appStart, seedStart, seedEndAnchor, ibStart, ibEnd, d19End, fabStart, fabEnd, setStart, pteStart, pteEnd].includes(-1)) throw new Error("asset markers not found");
 // assets 1–15 (foundations → wizard) + 16 (small modals) + 23 (customizer
 // steps) + the leaf dependency slices from assets 18/19/20/21; the
 // unconverted middle assets are skipped
 const reactSrc = src.slice(seedStart, seedEnd) + "\n" + src.slice(ibStart, ibEnd) + "\n"
-  + src.slice(cfgStart, cfgEnd) + "\n"
-  + src.slice(ppStart, ppEnd) + "\n" + src.slice(btStart, btEnd) + "\n"
   + src.slice(a1, a16) + "\n" + src.slice(a16, a17) + "\n" + src.slice(a17, a19) + "\n" + src.slice(a23, a24)
   + "\n" + src.slice(d19Start, d19End) + "\n" + src.slice(fabStart, fabEnd)
   // phase-8b: the full roster system, OW scheduler, GeneralInfo + leaves
   + "\n" + src.slice(seedEnd, ibStart) + "\n" + src.slice(ibEnd, fabStart) + "\n" + src.slice(fabEnd, a20)
-  + "\n" + src.slice(stStart, stEnd) + "\n" + src.slice(setStart, setEnd)
+  + "\n" + src.slice(setStart, setEnd)
+  // phase-9/10: full assets 20+21+22, the asset-19 tail (ProductsTab +
+  // AddProductChoices/AddProductModal), and the PTE region
+  + "\n" + src.slice(a20, a22) + "\n" + src.slice(a22, a23) + "\n" + src.slice(d19End, seedStart)
+  + "\n" + src.slice(pteStart, pteEnd)
+  // phase-11: assets 24 + 25
+  + "\n" + src.slice(a24, a27)
+  // phase-12: asset 27 + the 28a profile/SSO region (stops before App)
+  + "\n" + src.slice(a27, a28) + "\n" + src.slice(a28, appStart)
+  // phase-13: the App root state machine + prefill/seed-store/league makers
+  + "\n" + src.slice(appStart, pteStart)
+  // expose phase-13 internals (the `window.App = App` line sits past the slice)
+  + "\nObject.assign(window, { App, WORKSPACE_CONFIG, makePrefill, makeSeedStores, makeSeededStores, makeArchivedStores, makeSampleLeagues, loadUserTemplates, saveUserTemplates });"
   // expose phase-8a internals that the original never window-exported
   + "\nObject.assign(window, { PayoutsTab, SelectApplicationSizeModal, OrdersTab, AddProductsPage, ChooseCustomizerModal, EmptyTabState, StatusDropdown, StoreSwitcher });"
+  // expose phase-9 internals (the PTE window-export line sits past the slice)
+  + "\nObject.assign(window, { ProductsTab, ProductStatusBadge, TeamsCell, ProductCard, KebabMenu, EditProductDrawer, DraftDocIcon, GlobeIcon, SubNavChips, CountBadge, BundleStackIcon, ProductMiniThumb, SettingPill, PickerCard, SelectedChip, BundlePriceSettings, BundleOptions, BundlePricingInsights, BundleLockChip, BulkInfoDot, BulkProfitField, ProductsListV2, BatchDecorateView, ProductImagesView, ProductImageEditor, PteThumb, ProductDeleteModal, SelectProductsModal, CreateBundleSection, BundleEditBody, BulkPricingModal, UnpublishWarningModal, SuccessBanner, ConfigureProduct, ProductsList });"
+  // expose phase-10 internals (asset 22 + 13b leaves + Dashboard deps)
+  + "\nObject.assign(window, { StatusBadge, DueDateCell, JerseyMini, ShortsMini, BackpackMini, OrderThumb, ProductThumbPair, ProductCell, SegmentedControl, OrderSubTabs, OrdersSearchBar, ControlDropdown, DateRangeControl, ColumnOrganizer, AllOrdersToolbar, AllOrdersRichTable, AllOrdersBulkBar, AllOrdersPager, AllOrdersExperience, OrdersTable, OrdersRow, makeAllOrdersColumns, ReorderBadge, OrderTypeBadge, BlueLink, AllOrdersList, MinQuantityRing, PendingOrdersList, SummaryLine, DrawerHeader, DrawerCrumbs, OrderSummaryCell, DrawerOrderView, OrderViewItemStatus, OrderViewItemRow, DrawerBody, BigJersey, MetaRow, ProgressStepper, DeliveryBlock, RepBlock, PricingBlock, DrawerActions, OrdersEmpty, OrdersOverviewToolbar, CrossStorePending, buildCrossStoreOrders, AddProductChoices, AddProductModal, SectionSideNav, StoreSettingsNav });"
+  // expose phase-11 internals
+  + "\nObject.assign(window, { AddCartToStoreModal, TeamStoreSelect, TeamBadge, CartRow, JerseyFront, JerseyBack, ShortsFront, ShortsBack, AddDesignToStoreModal, InlineDropdown, DesignRow, DesignField, DesignActionButton });"
+  // expose phase-12 internals
+  + "\nObject.assign(window, { StepCircle, StepRow, ChecklistLauncher, ChecklistCard, resolveAccent, ProfileReadField, AccountProfile, WelcomeSSOModal, EmailsSection, CategoriesSection });"
   // expose phase-8b internals
   + "\nObject.assign(window, { MgrSrcBadge, ManagerFieldsGrid, AssignManagersModal, RosterManagerStrip, RosterManagerStripEditable, RosterTab, BankZonePlaceholder, BankConflictModal, BankZone, CanvasHandle, CanvasParentNode, CanvasTeamNode, CanvasAddTeamTile, CanvasPanelField, CanvasSwatches, CanvasCopyCode, CanvasConfirmModal, TeamCanvasView, RosterCrumbs, RosterBanner, RosterHome, RosterGroupCard, LooseRosterRow, RosterGroupDetail, TeamManagerLabel, GroupRosterRow, RosterRowMenu, RosterGroupRowMenu, RosterConfirmDeleteModal, RModalInput, RModalSelect, RModalFooter, RosterGroupModal, NewRosterModal, AddRosterModal, TeamGearDrawer, RosterPlayerTable, PlayerEditRow, RosterInput, RosterCheckbox, RowMenu, PlayerDrawer, MenuItem, ConfirmDeleteModal, RosterDangerConfirmModal, ShareTeamStoreModal, ShareRosterTemplateModal, UploadRosterModal, TeamManagerMapping, OWSegmented, OWDateTimeInput, OWReadCell, OWTzSelect, OWPill, OWBulkModal, OWGroupHeader, OrderWindowScheduler, GeneralInfo, DetailCard, DetailRow, DetailField, SettingsToggle, NumberSelectionCard, RepeatingCloseBlock, TMAccessSection });";
 const compiled = transformSync(reactSrc, { presets: [["@babel/preset-react", { runtime: "classic" }]] }).code;
@@ -216,6 +240,130 @@ for (const [name, path] of [
   ["NumberSelectionCard", "/src/components/workspace/settings/NumberSelectionCard.vue"],
   ["RepeatingCloseBlock", "/src/components/workspace/settings/RepeatingCloseBlock.vue"],
   ["TMAccessSection", "/src/components/workspace/settings/TMAccessSection.vue"],
+  // ── phase 9: products flow + bundles + PTE views ──
+  ["SubNavChips", "/src/components/workspace/SubNavChips.vue"],
+  ["CountBadge", "/src/components/workspace/CountBadge.vue"],
+  ["ProductStatusBadge", "/src/components/workspace/products/ProductStatusBadge.vue"],
+  ["ConfigureProduct", "/src/components/workspace/products/ConfigureProduct.vue"],
+  ["ProductsList", "/src/components/workspace/products/ProductsList.vue"],
+  ["TeamsCell", "/src/components/workspace/products/TeamsCell.vue"],
+  ["ProductCard", "/src/components/workspace/products/ProductCard.vue"],
+  ["KebabMenu", "/src/components/workspace/products/KebabMenu.vue"],
+  ["EditProductDrawer", "/src/components/workspace/products/EditProductDrawer.vue"],
+  ["DraftDocIcon", "/src/components/workspace/products/DraftDocIcon.vue"],
+  ["GlobeIcon", "/src/components/workspace/products/GlobeIcon.vue"],
+  ["SuccessBanner", "/src/components/workspace/products/SuccessBanner.vue"],
+  ["UnpublishWarningModal", "/src/components/workspace/products/UnpublishWarningModal.vue"],
+  ["BundleStackIcon", "/src/components/workspace/products/BundleStackIcon.vue"],
+  ["ProductMiniThumb", "/src/components/workspace/products/ProductMiniThumb.vue"],
+  ["SettingPill", "/src/components/workspace/products/SettingPill.vue"],
+  ["PickerCard", "/src/components/workspace/products/PickerCard.vue"],
+  ["SelectedChip", "/src/components/workspace/products/SelectedChip.vue"],
+  ["BundleLockChip", "/src/components/workspace/products/BundleLockChip.vue"],
+  ["BundlePriceSettings", "/src/components/workspace/products/BundlePriceSettings.vue"],
+  ["BundleOptions", "/src/components/workspace/products/BundleOptions.vue"],
+  ["BundlePricingInsights", "/src/components/workspace/products/BundlePricingInsights.vue"],
+  ["CreateBundleSection", "/src/components/workspace/products/CreateBundleSection.vue"],
+  ["SelectProductsModal", "/src/components/workspace/products/SelectProductsModal.vue"],
+  ["BundleThumbCollage", "/src/components/workspace/products/BundleThumbCollage.vue"],
+  ["BundleEditBody", "/src/components/workspace/products/BundleEditBody.vue"],
+  ["BulkInfoDot", "/src/components/workspace/products/BulkInfoDot.vue"],
+  ["BulkProfitField", "/src/components/workspace/products/BulkProfitField.vue"],
+  ["BulkPricingModal", "/src/components/workspace/products/BulkPricingModal.vue"],
+  ["PteThumb", "/src/components/workspace/products/PteThumb.vue"],
+  ["ProductDeleteModal", "/src/components/workspace/products/ProductDeleteModal.vue"],
+  ["ProductsListV2", "/src/components/workspace/products/ProductsListV2.vue"],
+  ["BatchDecorateView", "/src/components/workspace/products/BatchDecorateView.vue"],
+  ["ProductImagesView", "/src/components/workspace/products/ProductImagesView.vue"],
+  ["ProductImageEditor", "/src/components/workspace/products/ProductImageEditor.vue"],
+  ["ProductsTab", "/src/components/workspace/products/ProductsTab.vue"],
+  // ── phase 10: orders tab + cross-store + dashboard shell ──
+  ["StatusBadge", "/src/components/workspace/orders/StatusBadge.vue"],
+  ["DueDateCell", "/src/components/workspace/orders/DueDateCell.vue"],
+  ["JerseyMini", "/src/components/workspace/orders/JerseyMini.vue"],
+  ["ShortsMini", "/src/components/workspace/orders/ShortsMini.vue"],
+  ["BackpackMini", "/src/components/workspace/orders/BackpackMini.vue"],
+  ["OrderThumb", "/src/components/workspace/orders/OrderThumb.vue"],
+  ["ProductThumbPair", "/src/components/workspace/orders/ProductThumbPair.vue"],
+  ["ProductCell", "/src/components/workspace/orders/ProductCell.vue"],
+  ["SegmentedControl", "/src/components/workspace/orders/SegmentedControl.vue"],
+  ["OrderSubTabs", "/src/components/workspace/orders/OrderSubTabs.vue"],
+  ["OrdersSearchBar", "/src/components/workspace/orders/OrdersSearchBar.vue"],
+  ["ControlDropdown", "/src/components/workspace/orders/ControlDropdown.vue"],
+  ["DateRangeControl", "/src/components/workspace/orders/DateRangeControl.vue"],
+  ["ColumnOrganizer", "/src/components/workspace/orders/ColumnOrganizer.vue"],
+  ["AllOrdersToolbar", "/src/components/workspace/orders/AllOrdersToolbar.vue"],
+  ["AllOrdersRichTable", "/src/components/workspace/orders/AllOrdersRichTable.vue"],
+  ["AllOrdersBulkBar", "/src/components/workspace/orders/AllOrdersBulkBar.vue"],
+  ["AllOrdersPager", "/src/components/workspace/orders/AllOrdersPager.vue"],
+  ["AllOrdersExperience", "/src/components/workspace/orders/AllOrdersExperience.vue"],
+  ["OrdersTable", "/src/components/workspace/orders/OrdersTable.vue"],
+  ["OrdersRow", "/src/components/workspace/orders/OrdersRow.vue"],
+  ["ReorderBadge", "/src/components/workspace/orders/ReorderBadge.vue"],
+  ["OrderTypeBadge", "/src/components/workspace/orders/OrderTypeBadge.vue"],
+  ["BlueLink", "/src/components/workspace/orders/BlueLink.vue"],
+  ["AllOrdersList", "/src/components/workspace/orders/AllOrdersList.vue"],
+  ["MinQuantityRing", "/src/components/workspace/orders/MinQuantityRing.vue"],
+  ["PendingOrdersList", "/src/components/workspace/orders/PendingOrdersList.vue"],
+  ["SummaryLine", "/src/components/workspace/orders/SummaryLine.vue"],
+  ["SubmitOrderModal", "/src/components/workspace/orders/SubmitOrderModal.vue"],
+  ["DrawerHeader", "/src/components/workspace/orders/DrawerHeader.vue"],
+  ["DrawerCrumbs", "/src/components/workspace/orders/DrawerCrumbs.vue"],
+  ["OrderSummaryCell", "/src/components/workspace/orders/OrderSummaryCell.vue"],
+  ["DrawerOrderView", "/src/components/workspace/orders/DrawerOrderView.vue"],
+  ["OrderViewItemStatus", "/src/components/workspace/orders/OrderViewItemStatus.vue"],
+  ["OrderViewItemRow", "/src/components/workspace/orders/OrderViewItemRow.vue"],
+  ["DrawerBody", "/src/components/workspace/orders/DrawerBody.vue"],
+  ["BigJersey", "/src/components/workspace/orders/BigJersey.vue"],
+  ["MetaRow", "/src/components/workspace/orders/MetaRow.vue"],
+  ["ProgressStepper", "/src/components/workspace/orders/ProgressStepper.vue"],
+  ["DeliveryBlock", "/src/components/workspace/orders/DeliveryBlock.vue"],
+  ["RepBlock", "/src/components/workspace/orders/RepBlock.vue"],
+  ["PricingBlock", "/src/components/workspace/orders/PricingBlock.vue"],
+  ["DrawerActions", "/src/components/workspace/orders/DrawerActions.vue"],
+  ["OrdersEmpty", "/src/components/workspace/orders/OrdersEmpty.vue"],
+  ["OrderDetailDrawer", "/src/components/workspace/orders/OrderDetailDrawer.vue"],
+  ["OrdersTabV2", "/src/components/workspace/orders/OrdersTabV2.vue"],
+  ["OrdersOverviewToolbar", "/src/components/workspace/orders/OrdersOverviewToolbar.vue"],
+  ["CrossStorePending", "/src/components/workspace/orders/CrossStorePending.vue"],
+  ["OrdersOverview", "/src/pages/workspace/OrdersOverview.vue"],
+  ["AddProductChoices", "/src/components/workspace/products/AddProductChoices.vue"],
+  ["AddProductModal", "/src/components/workspace/products/AddProductModal.vue"],
+  ["SectionSideNav", "/src/components/workspace/settings/SectionSideNav.vue"],
+  ["StoreSettingsNav", "/src/components/workspace/settings/StoreSettingsNav.vue"],
+  ["CatalogPolicySection", "/src/components/workspace/settings/CatalogPolicySection.vue"],
+  ["Dashboard", "/src/pages/workspace/Dashboard.vue"],
+  ["ManageStoreWorkspace", "/src/pages/workspace/ManageStoreWorkspace.vue"],
+  // ── phase 11: My Carts + Saved Designs ──
+  ["TeamBadge", "/src/components/workspace/carts/TeamBadge.vue"],
+  ["TeamStoreSelect", "/src/components/workspace/carts/TeamStoreSelect.vue"],
+  ["AddCartToStoreModal", "/src/components/workspace/carts/AddCartToStoreModal.vue"],
+  ["CartRow", "/src/components/workspace/carts/CartRow.vue"],
+  ["MyCarts", "/src/pages/workspace/MyCarts.vue"],
+  ["JerseyFront", "/src/components/workspace/designs/JerseyFront.vue"],
+  ["JerseyBack", "/src/components/workspace/designs/JerseyBack.vue"],
+  ["ShortsFront", "/src/components/workspace/designs/ShortsFront.vue"],
+  ["ShortsBack", "/src/components/workspace/designs/ShortsBack.vue"],
+  ["InlineDropdown", "/src/components/workspace/designs/InlineDropdown.vue"],
+  ["DesignField", "/src/components/workspace/designs/DesignField.vue"],
+  ["DesignActionButton", "/src/components/workspace/designs/DesignActionButton.vue"],
+  ["AddDesignToStoreModal", "/src/components/workspace/designs/AddDesignToStoreModal.vue"],
+  ["DesignRow", "/src/components/workspace/designs/DesignRow.vue"],
+  ["SavedDesigns", "/src/pages/workspace/SavedDesigns.vue"],
+  // ── phase 12: onboarding checklist + account/SSO + workspace settings + TM portal ──
+  ["StepCircle", "/src/components/workspace/checklist/StepCircle.vue"],
+  ["StepRow", "/src/components/workspace/checklist/StepRow.vue"],
+  ["ChecklistLauncher", "/src/components/workspace/checklist/ChecklistLauncher.vue"],
+  ["ChecklistCard", "/src/components/workspace/checklist/ChecklistCard.vue"],
+  ["OnboardingChecklist", "/src/components/workspace/checklist/OnboardingChecklist.vue"],
+  ["ProfileReadField", "/src/components/workspace/settings/ProfileReadField.vue"],
+  ["AccountProfile", "/src/pages/workspace/AccountProfile.vue"],
+  ["WelcomeSSOModal", "/src/components/workspace/modals/WelcomeSSOModal.vue"],
+  ["EmailsSection", "/src/components/workspace/settings/EmailsSection.vue"],
+  ["CategoriesSection", "/src/components/workspace/settings/CategoriesSection.vue"],
+  ["WorkspaceSettings", "/src/pages/workspace/WorkspaceSettings.vue"],
+  ["TeamManagerPortal", "/src/pages/workspace/TeamManagerPortal.vue"],
+  ["App", "/src/pages/workspace/WorkspaceApp.vue"],
 ]) {
   V[name] = (await server.ssrLoadModule(path)).default;
 }
@@ -337,6 +485,40 @@ const FIX_GI_STORE = {
   email: "frank@x.com", contactPref: "Email & Phone", allowDuplicateNumbers: false, status: "active", sport: "Basketball",
 };
 const OW_TODAY = new Date("2026-06-04");
+
+// ── phase-9 fixtures: products + bundles ──
+const FIX_TIER = { base: "48.00", dealerUnit: "$", dealer: "10.00", teamUnit: "$", team: "7.41", fundUnit: "$", fund: "0.00", retail: "65.41" };
+const FIX_PRICING = { youth: { ...FIX_TIER }, adult: { ...FIX_TIER } };
+const FIX_PRODUCTS = [
+  { id: "p1", title: "Home Game Jersey — Navy", subtitle: "DSN-4412", teamSetting: "team-required", status: "draft", pricing: FIX_PRICING, rosters: ["sf-8"], decoratable: true, deco: "draft", photo: "jersey-grizzlies" },
+  { id: "p2", title: "Performance Hoodie", subtitle: "DSN-2210", teamSetting: "team-supplied", status: "draft", pricing: FIX_PRICING },
+  { id: "p3", title: "Fan Tee", teamSetting: "fan-gear", status: "published", pricing: FIX_PRICING, hidden: true },
+  { id: "b1", title: "Uniform Bundle", isBundle: true, bundleType: "all", teamSetting: "team-required", status: "draft", bundleItemIds: ["p1", "p2"], pricing: { youth: { retail: "130.82" }, adult: { retail: "130.82" } } },
+];
+const FIX_PSTORE = { ...FIX_LG_STORE, sport: "Basketball", products: FIX_PRODUCTS };
+const FIX_CFG = { teamSetting: "team-required", optRequired: true, optSupplied: false, pricing: FIX_PRICING, applicationSizes: [], storeCategory: "", storeSubcategory: "", rosters: [], sizesConfirmed: false, showSizesModal: false };
+const FIX_BPROFIT = { dealerUnit: "$", dealer: "10.00", teamUnit: "$", team: "5.00", fundUnit: "$", fund: "0.00" };
+
+// ── phase-10 fixtures: orders ──
+const FIX_OPRICING = {
+  lines: [{ label: "Adult", detail: "$77.78 x 18 items", amount: 933.36 }, { label: "Youth", detail: "$77.78 x 18 items", amount: 933.36 }],
+  charges: [{ label: "Minimum Order Fee", detail: "", amount: 30.00 }],
+  subtotal: 1949.14,
+};
+const FIX_ORDER = {
+  id: "mo-1", product: { title: "Waist Cut, FB V-Neck Jersey BEARS", kind: "jersey", colorway: "Navy Jerseys" },
+  organization: "Gators", factoryOrderNum: "267891235122", webOrderNum: "08a9fc6312f3", cartName: "PG Junior Gators BB",
+  rep: "Jared Winter", sport: "Basketball", quantity: 12, shippingGroup: "PMP",
+  dueDate: "10/14/2025", status: "artwork-production",
+  poNumber: "4500805069", tempShipDate: "10/18/2025", submitDate: "10/10/2025", partId: "45678-76543",
+  delivery: { name: "James Orlando", street: "32 South, Carterville Road", cityLine: "Pleasant Grove, Utah 89205", email: "jenegrin@email.com", phone: "+1 (801) 456-1234" },
+  repInfo: { name: "Jared Winter", email: "jwinter@email.com", dealership: "BSN Sports", phone: "(801) 456-1234" },
+  pricing: FIX_OPRICING,
+};
+const FIX_ORDER2 = { ...FIX_ORDER, id: "mo-2", status: "shipped", tracking: "ZXY356TJGSAMAK23A", shippingGroup: "BLB", quantity: 3 };
+const FIX_PEND_ROW = { id: "pd-1", product: FIX_ORDER.product, itemName: "Home Game Jersey", orderDate: "10/01/2025", customer: "Susan Quinones", customerEmail: "susanquinones@gmail.com", teamInfo: "Lone Peak", teamRoster: "8U Boys Basketball", player: "Jalen Hurts", type: "Team Required", size: "YL", factory: "PMP", quantity: 1, status: "submitted" };
+const FIX_PEND_GROUPS = [{ shippingGroup: "SF", title: "Lone Peak • UK86T", subtitle: "8U Boys Basketball", pct: 54, fee: 30.00, rows: [FIX_PEND_ROW, { ...FIX_PEND_ROW, id: "pd-2", itemName: null, player: "Omar Calzoni", size: "AM" }] }];
+const FIX_SEEDED_STORE = { ...FIX_LG_STORE, id: "s2", seeded: true };
 
 // ── normalization ──
 // autofocus: React SSR emits the attribute; the Vue conversions focus in
@@ -626,11 +808,191 @@ const CASES = [
   ["GeneralInfo team section", "GeneralInfo", { store: FIX_GI_STORE, onUpdateStore: noop, org: FIX_ORG, setOrg: noop, managerFocus: null, section: "team", onCreateTemplate: noop }],
   ["GeneralInfo distribution section", "GeneralInfo", { store: FIX_GI_STORE, onUpdateStore: noop, org: FIX_ORG, setOrg: noop, managerFocus: null, section: "distribution", onCreateTemplate: noop }],
   ["GeneralInfo all", "GeneralInfo", { store: FIX_GI_STORE, onUpdateStore: noop, org: FIX_ORG, setOrg: noop, managerFocus: null, onCreateTemplate: noop }],
+  // ── phase 9: products flow (asset 20) ──
+  ["ProductStatusBadge ready", "ProductStatusBadge", { ready: true }],
+  ["ProductStatusBadge draft sm", "ProductStatusBadge", { ready: false, size: "sm" }],
+  ["ConfigureProduct league", "ConfigureProduct", { product: { title: "Home Game Jersey", __pendingId: "pp1" }, store: FIX_PSTORE, config: FIX_CFG, onConfigChange: noop, onDelete: noop, index: 0, total: 2 }],
+  ["ConfigureProduct fan-gear no-fund", "ConfigureProduct", { product: { title: "" }, store: { ...FIX_STORES[0], fundraisingEnabled: false }, config: { ...FIX_CFG, optRequired: false, catError: true }, onConfigChange: noop, onDelete: noop, index: 0, total: 1 }],
+  ["TeamsCell league-wide", "TeamsCell", { names: [], leagueWide: true }],
+  ["TeamsCell empty", "TeamsCell", { names: [], leagueWide: false }],
+  ["TeamsCell multi", "TeamsCell", { names: ["8U Boys Basketball", "10U Boys Basketball", "12U Boys Basketball"], leagueWide: false }],
+  ["ProductCard draft", "ProductCard", { product: FIX_PRODUCTS[0], checked: false, onCheck: noop, onEdit: noop, onRemove: noop, store: FIX_PSTORE }],
+  ["ProductCard supplied checked", "ProductCard", { product: FIX_PRODUCTS[1], checked: true, onCheck: noop, onEdit: noop, onRemove: noop, store: FIX_PSTORE }],
+  ["ProductCard bundle", "ProductCard", { product: FIX_PRODUCTS[3], checked: false, onCheck: noop, onEdit: noop, onRemove: noop, store: FIX_PSTORE }],
+  ["KebabMenu draft", "KebabMenu", { status: "draft", onEdit: noop }],
+  ["KebabMenu published closed", "KebabMenu", { status: "published", onEdit: noop, onUnpublish: noop, onSendForApproval: noop }],
+  ["EditProductDrawer closed", "EditProductDrawer", { open: false, product: null, store: FIX_PSTORE, onClose: noop, onSave: noop, onDelete: noop }],
+  ["EditProductDrawer product", "EditProductDrawer", { open: true, product: FIX_PRODUCTS[0], store: FIX_PSTORE, onClose: noop, onSave: noop, onDelete: noop }],
+  ["EditProductDrawer bundle", "EditProductDrawer", { open: true, product: FIX_PRODUCTS[3], store: FIX_PSTORE, onClose: noop, onSave: noop, onDelete: noop }],
+  ["DraftDocIcon", "DraftDocIcon", { size: 16, color: "#0e0e10", bg: "#fafafa" }],
+  ["GlobeIcon", "GlobeIcon", {}],
+  ["SuccessBanner message", "SuccessBanner", { message: "Published!", body: "Parents can now order.", onDone: noop }],
+  ["SuccessBanner empty", "SuccessBanner", { message: null, onDone: noop }],
+  ["UnpublishWarningModal confirm", "UnpublishWarningModal", { open: true, onClose: noop, onConfirm: noop }],
+  ["UnpublishWarningModal locked", "UnpublishWarningModal", { open: true, variant: "locked", onClose: noop, onGoToPending: noop }],
+  ["ProductsList drafts", "ProductsList", { products: FIX_PRODUCTS, store: FIX_PSTORE, onPublish: noop, onRemove: noop, onAddProducts: noop, onCreateBundle: noop }],
+  ["ProductsList empty", "ProductsList", { products: [], store: FIX_PSTORE, onPublish: noop, onRemove: noop, onAddProducts: noop, onCreateBundle: noop }],
+  ["SubNavChips counts", "SubNavChips", { tabs: [{ id: "a", label: "Drafts", count: 3 }, { id: "b", label: "Published", count: 0 }], value: "a", onChange: noop }],
+  ["CountBadge active", "CountBadge", { n: 4, active: true }],
+  // ── phase 9: bundles (asset 21) ──
+  ["BundleStackIcon", "BundleStackIcon", { size: 22 }],
+  ["ProductMiniThumb", "ProductMiniThumb", { product: FIX_PRODUCTS[1], store: FIX_PSTORE }],
+  ["SettingPill supplied small", "SettingPill", { teamSetting: "team-supplied", small: true }],
+  ["PickerCard", "PickerCard", { product: FIX_PRODUCTS[0], store: FIX_PSTORE, selected: false, disabled: false, onAdd: noop }],
+  ["PickerCard selected disabled", "PickerCard", { product: FIX_PRODUCTS[1], store: FIX_PSTORE, selected: true, disabled: true, onAdd: noop }],
+  ["PickerCard locked", "PickerCard", { product: FIX_PRODUCTS[0], store: FIX_PSTORE, selected: false, disabled: true, lockNote: "This item has orders", onAdd: noop }],
+  ["SelectedChip", "SelectedChip", { product: FIX_PRODUCTS[0], store: FIX_PSTORE, onRemove: noop }],
+  ["BundleThumbCollage 2 items", "BundleThumbCollage", { items: [FIX_PRODUCTS[0], FIX_PRODUCTS[1]], store: FIX_PSTORE }],
+  ["BundlePriceSettings", "BundlePriceSettings", { items: [FIX_PRODUCTS[0], FIX_PRODUCTS[1]], pricings: null, profit: FIX_BPROFIT, onChange: noop, bundleType: "all", supplied: false, fundOn: true, locked: false }],
+  ["BundlePriceSettings choice supplied", "BundlePriceSettings", { items: [FIX_PRODUCTS[0]], pricings: null, profit: FIX_BPROFIT, onChange: noop, bundleType: "choice", supplied: true, fundOn: false, locked: true }],
+  ["BundleOptions", "BundleOptions", { hidden: false, onHidden: noop, hideRetail: true, onHideRetail: noop, freeShipping: false, onFreeShipping: noop, locked: false }],
+  ["BundleOptions locked hidden", "BundleOptions", { hidden: true, onHidden: noop, hideRetail: false, onHideRetail: noop, freeShipping: true, onFreeShipping: noop, locked: true }],
+  ["BundlePricingInsights", "BundlePricingInsights", { items: [FIX_PRODUCTS[0], FIX_PRODUCTS[1]], pricings: null, profit: FIX_BPROFIT, bundleType: "choice", supplied: false, freeShipping: true, fundOn: true }],
+  ["BundlePricingInsights empty", "BundlePricingInsights", { items: [], pricings: null, profit: FIX_BPROFIT, bundleType: "all", supplied: false, freeShipping: false, fundOn: true }],
+  ["CreateBundleSection", "CreateBundleSection", { store: FIX_PSTORE, draftProducts: FIX_PRODUCTS.filter((p) => !p.isBundle), onCancel: noop, onCreate: noop }],
+  ["SelectProductsModal open", "SelectProductsModal", { open: true, store: FIX_PSTORE, products: FIX_PRODUCTS.filter((p) => !p.isBundle), initialSelectedIds: ["p1"], onClose: noop, onConfirm: noop }],
+  ["BulkInfoDot", "BulkInfoDot", { text: "Info" }],
+  ["BulkProfitField formatted", "BulkProfitField", { placeholder: "Dealer Profit", value: "10005", onChange: noop }],
+  ["BulkPricingModal open", "BulkPricingModal", { open: true, store: FIX_PSTORE, draftProducts: FIX_PRODUCTS.filter((p) => p.status === "draft"), onClose: noop, onApply: noop }],
+  // ── phase 9: PTE views (asset 28, pulled forward) + ProductsTab ──
+  ["PteThumb photo", "PteThumb", { product: FIX_PRODUCTS[0], store: FIX_PSTORE }],
+  ["PteThumb letter", "PteThumb", { product: FIX_PRODUCTS[1], store: FIX_PSTORE, size: 40, radius: 8 }],
+  ["ProductDeleteModal confirm", "ProductDeleteModal", { product: FIX_PRODUCTS[1], store: FIX_PSTORE, onClose: noop, onConfirm: noop, onGoToOrders: noop }],
+  ["ProductDeleteModal locked", "ProductDeleteModal", { product: { ...FIX_PRODUCTS[0], hasOrders: true }, store: FIX_PSTORE, onClose: noop, onConfirm: noop, onGoToOrders: noop }],
+  ["ProductsListV2", "ProductsListV2", { products: FIX_PRODUCTS, store: FIX_PSTORE, multiSource: false, onRemove: noop, onAddProducts: noop, onCreateBundle: noop, onUpdateProduct: noop, onOpenImages: noop, onDecorateBatch: noop, onPatchStore: noop }],
+  ["ProductsListV2 empty", "ProductsListV2", { products: [], store: { ...FIX_PSTORE, products: [] }, multiSource: false, onRemove: noop, onAddProducts: noop, onCreateBundle: noop, onUpdateProduct: noop, onOpenImages: noop, onDecorateBatch: noop, onPatchStore: noop }],
+  ["BatchDecorateView", "BatchDecorateView", { store: FIX_PSTORE, items: [{ id: "p1", title: "Home Game Jersey — Navy", photo: "jersey-grizzlies", category: "Uniforms", ok: true }, { id: "x1", title: "Team Towel", category: "Hard goods", ok: false }], onCancel: noop, onSave: noop }],
+  ["ProductImagesView draft", "ProductImagesView", { product: FIX_PRODUCTS[0], store: FIX_PSTORE, onBack: noop, onOpenEditor: noop, onUpdateProduct: noop, onToast: noop }],
+  ["ProductImagesView rejected", "ProductImagesView", { product: { ...FIX_PRODUCTS[0], deco: "rejected" }, store: { ...FIX_PSTORE, artPolicy: "gate-orders" }, onBack: noop, onOpenEditor: noop, onUpdateProduct: noop, onToast: noop }],
+  ["ProductImageEditor seeded", "ProductImageEditor", { product: FIX_PRODUCTS[0], store: FIX_PSTORE, onBack: noop, onSave: noop }],
+  ["ProductImageEditor undecorated", "ProductImageEditor", { product: { id: "p9", title: "Quarter-Zip — Charcoal", deco: "none" }, store: FIX_PSTORE, onBack: noop, onSave: noop }],
+  ["ProductsTab list view", "ProductsTab", { store: FIX_PSTORE, onProductsChange: noop }],
+  ["ProductsTab empty catalog", "ProductsTab", { store: { ...FIX_PSTORE, products: [] }, onProductsChange: noop }],
+  ["ProductsTab pending configure", "ProductsTab", { store: { ...FIX_PSTORE, pendingProducts: [{ __pendingId: "pp1", title: "New Jersey", category: "Fan Gear" }] }, onProductsChange: noop }],
+  // ── phase 10: orders primitives (asset 22) ──
+  ["StatusBadge shipped + tracking", "StatusBadge", { status: "shipped", tracking: "ZXY356TJGSAMAK23A" }],
+  ["StatusBadge on-hold", "StatusBadge", { status: "on-hold" }],
+  ["DueDateCell overdue", "DueDateCell", { date: "10/14/2025", status: "artwork-production" }],
+  ["DueDateCell delivered", "DueDateCell", { date: "10/09/2025", status: "delivered" }],
+  ["JerseyMini front", "JerseyMini", { colors: ["#1d3a8a", "#0e0e10", "#ffffff"], label: "23" }],
+  ["JerseyMini back white", "JerseyMini", { colors: ["#ffffff", "#0e0e10", "#f5b400"], label: "BEARS", variant: "back" }],
+  ["ShortsMini", "ShortsMini", { colors: ["#1f5c3a", "#0e0e10"] }],
+  ["BackpackMini", "BackpackMini", { colors: ["#dadcd9", "#1d3a8a"] }],
+  ["OrderThumb row", "OrderThumb", { product: FIX_ORDER.product }],
+  ["OrderThumb big", "OrderThumb", { product: { title: "Integrated Pant BEARS", kind: "shorts" }, size: "big" }],
+  ["ProductThumbPair kind fallback", "ProductThumbPair", { product: { title: "SFN Lite Short HOYAS" }, kind: "shorts" }],
+  ["ProductCell", "ProductCell", { product: FIX_ORDER.product, store: FIX_LG_STORE }],
+  ["SegmentedControl", "SegmentedControl", { tabs: [{ id: "all", label: "All Orders" }, { id: "pending", label: "Pending Orders", count: 7 }], value: "all", onChange: noop }],
+  ["OrderSubTabs", "OrderSubTabs", { value: "pending", onChange: noop, pendingCount: 12 }],
+  ["OrdersSearchBar", "OrdersSearchBar", { value: "jal", onChange: noop }],
+  ["ControlDropdown filled", "ControlDropdown", { label: "Sort By", value: "none", options: [{ id: "none", label: "None" }, { id: "product", label: "Product" }], onChange: noop, filled: true }],
+  ["ControlDropdown active value", "ControlDropdown", { label: "Filter By", value: "shipped", options: [{ id: "none", label: "None" }, { id: "shipped", label: "Shipped" }], onChange: noop }],
+  ["DateRangeControl empty", "DateRangeControl", { range: { start: "", end: "", due: "" }, onChange: noop }],
+  ["DateRangeControl labeled", "DateRangeControl", { range: { start: "2026-05-01", end: "2026-06-30", due: "" }, onChange: noop }],
+  ["ColumnOrganizer closed", "ColumnOrganizer", { columns: [{ key: "product", label: "Product", alwaysOn: true }, { key: "rep", label: "Rep" }], hidden: { rep: true }, onToggle: noop, onRestore: noop }],
+  ["AllOrdersToolbar full", "AllOrdersToolbar", { sort: "none", onSort: noop, filter: "none", onFilter: noop, range: { start: "", end: "", due: "" }, onRange: noop, search: "", onSearch: noop, onExport: noop }],
+  ["AllOrdersToolbar minimal", "AllOrdersToolbar", { sort: "product", onSort: noop, search: "abc", onSearch: noop, showFilter: false, showDate: false, showExport: false }],
+  ["AllOrdersBulkBar hidden", "AllOrdersBulkBar", { count: 0, onExport: noop, onClear: noop }],
+  ["AllOrdersBulkBar", "AllOrdersBulkBar", { count: 3, onExport: noop, onClear: noop }],
+  ["AllOrdersPager ellipsis", "AllOrdersPager", { total: 500, page: 5, pageSize: 25, onPage: noop, onPageSize: noop }],
+  ["OrdersTable plain columns", "OrdersTable", { columns: [{ key: "a", label: "A", w: "1fr" }, { key: "status", label: "Status", w: "1fr" }] }],
+  ["AllOrdersList", "AllOrdersList", { orders: [FIX_ORDER, { ...FIX_ORDER2, highlight: true }], store: FIX_LG_STORE, onOpen: noop }],
+  ["MinQuantityRing", "MinQuantityRing", { pct: 54 }],
+  ["PendingOrdersList", "PendingOrdersList", { groups: FIX_PEND_GROUPS, store: FIX_LG_STORE, org: FIX_ORG, onOpen: noop, onSubmit: noop }],
+  ["SummaryLine accent", "SummaryLine", { label: "Minimum Quantity Fee", value: "$30.00", accent: true }],
+  ["SubmitOrderModal open", "SubmitOrderModal", { open: true, groups: [{ shippingGroup: "SF", title: "Lone Peak • UK86T", fee: 30, pct: 54, rows: [{ id: "pd-1", product: FIX_ORDER.product, size: "YL", qty: 1, customer: "Susan Quinones" }] }], store: FIX_LG_STORE, onClose: noop, onConfirm: noop }],
+  // ── phase 10: drawer + empty states ──
+  ["DrawerHeader", "DrawerHeader", { order: FIX_ORDER, onClose: noop }],
+  ["DrawerCrumbs item", "DrawerCrumbs", { view: "item", onView: noop }],
+  ["DrawerCrumbs order", "DrawerCrumbs", { view: "order", onView: noop }],
+  ["OrderSummaryCell info", "OrderSummaryCell", { label: "Order Subtotal", value: "$1949.14", info: true }],
+  ["DeliveryBlock", "DeliveryBlock", { delivery: FIX_ORDER.delivery }],
+  ["DeliveryBlock empty", "DeliveryBlock", {}],
+  ["RepBlock", "RepBlock", { rep: FIX_ORDER.repInfo }],
+  ["PricingBlock", "PricingBlock", { pricing: FIX_OPRICING }],
+  ["MetaRow", "MetaRow", { label: "Quantity", value: 12 }],
+  ["ProgressStepper shipped", "ProgressStepper", { order: { ...FIX_ORDER, status: "shipped", shipDate: "10/12/2025" } }],
+  ["OrderViewItemStatus artwork", "OrderViewItemStatus", { item: { ...FIX_ORDER, tracking: "TRACK123" } }],
+  ["OrderViewItemRow", "OrderViewItemRow", { item: { ...FIX_ORDER, isReorder: true }, store: FIX_LG_STORE, onOpen: noop }],
+  ["DrawerBody", "DrawerBody", { order: FIX_ORDER, store: FIX_LG_STORE }],
+  ["DrawerOrderView", "DrawerOrderView", { order: FIX_ORDER, items: [FIX_ORDER, FIX_ORDER2], store: FIX_LG_STORE, onOpenItem: noop }],
+  ["BigJersey", "BigJersey", { colors: ["#1d3a8a", "#0e0e10", "#f5b400"], label: "23" }],
+  ["DrawerActions", "DrawerActions", { order: FIX_ORDER }],
+  ["OrdersEmpty pending", "OrdersEmpty", { sub: "pending" }],
+  ["OrdersEmpty searching", "OrdersEmpty", { sub: "all", search: "abc" }],
+  ["OrderDetailDrawer item view", "OrderDetailDrawer", { order: { ...FIX_ORDER, __initialView: "item", __siblings: [FIX_ORDER, FIX_ORDER2] }, store: FIX_LG_STORE, onClose: noop }],
+  ["OrderDetailDrawer order view", "OrderDetailDrawer", { order: { ...FIX_ORDER, __initialView: "order", __siblings: [FIX_ORDER, FIX_ORDER2] }, store: FIX_LG_STORE, onClose: noop }],
+  // ── phase 10: top-level orders + cross-store + dashboard ──
+  ["OrdersTabV2 seeded", "OrdersTabV2", { store: FIX_SEEDED_STORE, org: FIX_ORG, setOrg: noop }],
+  ["OrdersTabV2 empty store", "OrdersTabV2", { store: FIX_LG_STORE, org: FIX_ORG, setOrg: noop }],
+  ["OrdersOverviewToolbar", "OrdersOverviewToolbar", { search: "", onSearch: noop }],
+  ["CrossStorePending", "CrossStorePending", { groups: [{ ...FIX_PEND_GROUPS[0], __store: FIX_SEEDED_STORE, rows: FIX_PEND_GROUPS[0].rows.map((r) => ({ ...r, orderNum: "39d1fb6827e4" })) }], onOpen: noop, onSubmit: noop }],
+  ["OrdersOverview", "OrdersOverview", { stores: [FIX_SEEDED_STORE, { ...FIX_STORES[0], seeded: true }], onBack: noop }],
+  ["AddProductChoices", "AddProductChoices", { onChoice: noop }],
+  ["AddProductModal open", "AddProductModal", { open: true, onClose: noop, onChoice: noop }],
+  ["SectionSideNav", "SectionSideNav", { items: [{ id: "all", label: "All Orders", desc: "Every rep and fan order" }, { id: "pending", label: "Pending Orders", desc: "Awaiting MOQ", count: 7 }], value: "all", onChange: noop }],
+  ["StoreSettingsNav", "StoreSettingsNav", { store: FIX_LG_STORE, value: "schedule", onChange: noop }],
+  ["CatalogPolicySection single-source (null)", "CatalogPolicySection", { store: FIX_LG_STORE, onUpdate: noop }],
+  ["Dashboard embedded general", "Dashboard", { store: FIX_SEEDED_STORE, embedded: true, onUpdateStore: noop, onProductsChange: noop }],
+  ["Dashboard legacy header", "Dashboard", { store: { ...FIX_SEEDED_STORE, live: true, products: FIX_PRODUCTS }, liveStores: FIX_STORES, onUpdateStore: noop, onProductsChange: noop, onViewStore: noop, onSwitchStore: noop, onSetStatus: noop }],
+  ["ManageStoreWorkspace readOnly", "ManageStoreWorkspace", { store: FIX_SEEDED_STORE, liveStores: FIX_STORES, onBack: noop, onUpdateStore: noop, onProductsChange: noop, readOnly: true }],
+  // ── phase 11: My Carts (asset 24) ──
+  ["TeamBadge initial", "TeamBadge", { option: { label: "Gators", color: "#1f9d55" } }],
+  ["TeamBadge white border", "TeamBadge", { option: { label: "White Caps", color: "#ffffff" } }],
+  ["TeamStoreSelect empty", "TeamStoreSelect", { value: null, options: [], onChange: noop }],
+  ["TeamStoreSelect selected", "TeamStoreSelect", { value: "s1", options: [{ value: "s1", label: "Rams", color: "#ec6c2a" }, { value: "s2", label: "Gators", color: "#1f9d55" }], onChange: noop }],
+  ["AddCartToStoreModal open", "AddCartToStoreModal", { open: true, cart: { id: "c1", name: "SKU Item Test" }, carts: [{ id: "c1", name: "SKU Item Test" }, { id: "c2", name: "Test" }], stores: FIX_STORES, defaultStoreId: "s1", onClose: noop, onConfirm: noop }],
+  ["CartRow statuses + favorite", "CartRow", { cart: { id: "c1", date: "March 2, 2026", time: "10:05 MST", name: "SKU Item Test", qty: 3, total: 156.00, statuses: ["rework", "active"], favorite: true }, onFavorite: noop, onLoad: noop, onAddToStore: noop, onDelete: noop }],
+  ["CartRow empty qty", "CartRow", { cart: { id: "c2", date: "May 21, 2026", time: "14:52 MST", name: "Test", qty: 0, total: 0, statuses: [], favorite: false }, onFavorite: noop, onLoad: noop, onAddToStore: noop, onDelete: noop }],
+  ["MyCarts", "MyCarts", { onClose: noop, onLoadCart: noop, onAddToStore: noop, stores: FIX_STORES, activeStoreId: "s1" }],
+  // ── phase 11: Saved Designs (asset 25) ──
+  ["JerseyFront", "JerseyFront", { primary: "#1d3a8a", secondary: "#142659", textColor: "#cfd6e6", number: "25" }],
+  ["JerseyBack", "JerseyBack", { primary: "#0e0e10", secondary: "#e1251b", number: "22" }],
+  ["ShortsFront", "ShortsFront", { primary: "#1d3a8a", secondary: "#142659", accent: "#f5b400" }],
+  ["ShortsBack", "ShortsBack", { primary: "#e6e7e2", secondary: "#1d3a8a" }],
+  ["InlineDropdown", "InlineDropdown", { label: "Sort by", value: "None", options: ["None", "Newest"], onChange: noop }],
+  ["DesignField plain", "DesignField", { label: "USER", value: "Cody Scott" }],
+  ["DesignField empty", "DesignField", { label: "SALES REP" }],
+  ["AddDesignToStoreModal open", "AddDesignToStoreModal", { open: true, design: { id: "d1", title: "HOYAS WHITE" }, stores: FIX_STORES, defaultStoreId: "s2", onClose: noop, onConfirm: noop }],
+  ["DesignRow", "DesignRow", { design: { id: "d1", title: "HOYAS WHITE", user: "Cody Scott", date: "March 18, 2026", time: "00:07 MST", salesRep: "—", sport: "Basketball", category: "Uniform Jersey", thumbs: ["assets/products/jersey-grizzlies.png", "assets/products/shorts-navy.png"] }, fav: true, onFav: noop, onAddToStore: noop }],
+  ["SavedDesigns", "SavedDesigns", { onClose: noop, onAddToStore: noop, stores: FIX_STORES, activeStoreId: "s1" }],
+  // ── phase 12: onboarding checklist (asset 27) ──
+  ["StepCircle done", "StepCircle", { done: true, accent: { base: "#e1251b", deep: "#b81d14", soft: "#fbe7e5" } }],
+  ["StepCircle pending", "StepCircle", { done: false, accent: { base: "#1d3a8a", deep: "#152c6b", soft: "#e4e9f6" } }],
+  ["StepRow clickable", "StepRow", { step: { id: "launch", title: "Launch your store", desc: "Take your store live.", cta: "Launch your store" }, done: false, accent: { base: "#e1251b", deep: "#b81d14", soft: "#fbe7e5" }, last: true, onClick: noop }],
+  ["StepRow done", "StepRow", { step: { id: "roster", title: "Add your teams (optional)", desc: "Rosters are optional.", cta: "Open My Teams" }, done: true, accent: { base: "#e1251b", deep: "#b81d14", soft: "#fbe7e5" }, last: false, onClick: noop }],
+  ["ChecklistLauncher half", "ChecklistLauncher", { pct: 50, total: 4, completed: 2, accent: { base: "#e1251b", deep: "#b81d14", soft: "#fbe7e5" }, position: "right", onExpand: noop, allDone: false }],
+  ["ChecklistLauncher done left", "ChecklistLauncher", { pct: 100, total: 4, completed: 4, accent: { base: "#1f9d55", deep: "#177a41", soft: "#e7f5ed" }, position: "left", onExpand: noop, allDone: true, bottom: 96 }],
+  ["ChecklistCard partial", "ChecklistCard", { store: FIX_LG_STORE, done: { "product-added": true }, accent: { base: "#e1251b", deep: "#b81d14", soft: "#fbe7e5" }, position: "right", onStep: noop, onCollapse: noop, onDismiss: noop }],
+  ["ChecklistCard all done", "ChecklistCard", { store: FIX_LG_STORE, done: { "product-added": true, "product-published": true, roster: true, launch: true }, accent: { base: "#e1251b", deep: "#b81d14", soft: "#fbe7e5" }, position: "right", onStep: noop, onCollapse: noop, onDismiss: noop, bottom: 96 }],
+  ["OnboardingChecklist idle (styles only)", "OnboardingChecklist", { run: false, store: FIX_LG_STORE, onStepAction: noop }],
+  // ── phase 12: account / SSO / workspace settings / TM portal (asset 28a) ──
+  ["ProfileReadField value", "ProfileReadField", { label: "First Name", value: "Hingle", required: true }],
+  ["ProfileReadField dropdown mono", "ProfileReadField", { label: "Zip Code", value: "84117", mono: true, dropdown: true }],
+  ["AccountProfile default", "AccountProfile", { onEditProfile: noop, onToast: noop }],
+  ["AccountProfile archived stores", "AccountProfile", { onEditProfile: noop, onToast: noop, archivedStores: [{ ...FIX_STORES[0], status: "archived", archived: true }], onManageStore: noop, onUnarchive: noop, onCreateTemplate: noop }],
+  ["WelcomeSSOModal single brand", "WelcomeSSOModal", { open: true, multiBrand: false, onConfirm: noop }],
+  ["WelcomeSSOModal accessible list", "WelcomeSSOModal", { open: true, multiBrand: true, onConfirm: noop }],
+  ["EmailsSection", "EmailsSection", {}],
+  ["CategoriesSection", "CategoriesSection", { stores: [FIX_PSTORE] }],
+  ["WorkspaceSettings", "WorkspaceSettings", { stores: [] }],
+  ["TeamManagerPortal", "TeamManagerPortal", { invite: { email: "d.hargrove@lincolnathletics.org" }, store: FIX_LG_STORE, onExit: noop }],
+  // ── phase 13: App root (asset 28b) — initial overview screen with the full
+  // seeded-store dataset; Math.random is re-seeded identically per side so the
+  // makeSeedStores revenue fallbacks match ──
+  ["App root (overview)", "App", {}],
 ];
+
+// Deterministic Math.random, re-seeded identically before each side's render
+// so components that fall back to random demo values (seed-store revenue)
+// produce the same sequence on both sides.
+const seededRandom = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
 let fail = 0;
 for (const [name, comp, props, children] of CASES) {
+  Math.random = seededRandom(42);
   const reactHtml = renderReact(R[comp], props, children);
+  Math.random = seededRandom(42);
   const vueHtml = await renderVue(V[comp], { ...props }, children);
   const ok = canon(reactHtml) === canon(vueHtml);
   if (!ok) {

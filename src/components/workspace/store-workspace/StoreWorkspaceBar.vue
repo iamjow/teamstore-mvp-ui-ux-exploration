@@ -46,7 +46,7 @@ export default {
   props: { store: {}, liveStores: { type: Array, default: () => [] }, onViewStore: Function, onSetStatus: Function, onSwitchStore: Function, onBack: Function, onCreateTemplate: Function, readOnly: Boolean },
   methods: {
     previewStore() {
-      window.location.href = encodeURI("Team Store Storefront.dc.html");
+      window.location.href = encodeURI("storefront.html");
     },
   },
 };

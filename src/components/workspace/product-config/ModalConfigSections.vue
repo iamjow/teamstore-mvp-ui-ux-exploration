@@ -1,7 +1,8 @@
 <template>
   <div class="wx-modal-config-sections-1">
-    <!-- Made-to-order notice — restricted sources only -->
-    <div class="wx-modal-config-sections-2">
+    <!-- Made-to-order notice — restricted sources only (integrated fork:
+         Vault / catalog items show none) -->
+    <div v-if="!INT || !product || pteRestricted(product)" class="wx-modal-config-sections-2">
       <span class="wx-configure-product-10"><IconAlert :size="15" /></span>
       <span class="wx-edit-product-modal-15"><strong class="wx-step1-basics-46">This item is made to order.</strong> Its design cannot be changed after it is added to the store, and no changes can be made after its first order.</span>
     </div>
@@ -82,6 +83,8 @@
 // the sizes modal. Reads the window.__prodCats global defensively, exactly
 // like the original.
 import { IconAlert, IconLock } from "../icons.js";
+import { INTEGRATION } from "../integration.js";
+import { pteRestricted } from "../products/pte-shared.js";
 import BundleToggle from "./BundleToggle.vue";
 import InfoTooltip from "./InfoTooltip.vue";
 import ProfitInput from "./ProfitInput.vue";
@@ -96,9 +99,9 @@ const TEAM_OPTS = [
 export default {
   name: "WxModalConfigSections",
   components: { IconAlert, IconLock, BundleToggle, InfoTooltip, ProfitInput, TeamAssignPrompt, RosterAssignField },
-  props: { config: Object, onChange: Function, store: {}, allowRosterAssign: Boolean },
+  props: { config: Object, onChange: Function, store: {}, allowRosterAssign: Boolean, product: {} },
   data() {
-    return { teamPrompt: null, TEAM_OPTS }; // { apply } | null
+    return { teamPrompt: null, TEAM_OPTS, INT: INTEGRATION.on }; // { apply } | null
   },
   computed: {
     fundOn() {
@@ -118,6 +121,7 @@ export default {
     },
   },
   methods: {
+    pteRestricted,
     updatePricing(size, field, value) {
       const pricing = this.config.pricing;
       const next = { ...pricing, [size]: { ...pricing[size], [field]: value } };

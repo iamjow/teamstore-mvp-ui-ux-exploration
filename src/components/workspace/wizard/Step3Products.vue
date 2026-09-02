@@ -11,12 +11,41 @@
       </template>
     </StepHeader>
 
+    <div v-if="INT && data._fromVault && curated.length > 0" class="wx-step3-products-18">
+      <span class="wx-step3-products-19"><IconCheck :size="16" :style="{ strokeWidth: 3 }" /></span>
+      <div>
+        <div class="wx-step3-products-20">This step is already complete — {{ curated.length }} Vault item{{ curated.length === 1 ? "" : "s" }} staged as drafts</div>
+        <div class="wx-step3-products-21">Review is optional. Each item still confirms pricing, team setting, sizes and roster assignment before deploy, and entitlement is checked against this store's seller.</div>
+      </div>
+    </div>
+
     <WizardPanel label="Product Catalog" :hint="`${curated.length} product${curated.length === 1 ? '' : 's'} in store`">
       <!-- Segmented sub-tab controller -->
       <div class="wx-step3-products-2">
         <button v-for="t in TABS" :key="t.k" type="button" @click="subtab = t.k" :style="{ background: subtab === t.k ? '#fff' : 'transparent', color: subtab === t.k ? '#0e0e10' : '#6b6b72', boxShadow: subtab === t.k ? '0 1px 3px rgba(20,20,30,.12)' : 'none' }" class="wx-step3-products-3">{{ t.l }}<span v-if="t.isNew" class="wx-step3-products-4">NEW</span></button>
       </div>
 
+      <div v-if="subtab === 'mcatalog'" class="wx-add-products-page-12">
+        <SavedAssetCard v-for="c in MARUCCI_CATALOG" :key="c.id" kind="design" :accent="accent"
+          :title="c.title" :subtitle="c.sku + ' · ' + c.cat + ' · Cost ' + c.cost" :photo="c.photo" :letter="c.letter"
+          :badge="c.oos ? 'Out of stock' : null"
+          :committed="committedIds.has(c.id)" :on-add="() => addCatalogItem(c)"
+          :on-edit="() => {}" :on-remove="() => {}" />
+      </div>
+      <template v-if="subtab === 'vault'">
+        <div v-if="vaultItems.length === 0" class="wx-step3-products-22">Nothing vaulted yet — save a decorated product to the Vault from any store to reuse it here.</div>
+        <div v-else>
+          <input :value="vaultQ" @input="vaultQ = $event.target.value" placeholder="Search by name or SKU" class="wx-step3-products-23" />
+          <div v-if="vaultShown.length === 0" class="wx-tmaccess-section-7">No Vault items match “{{ vaultQ }}” — try a product name or exact SKU.</div>
+          <div class="wx-add-products-page-12">
+            <SavedAssetCard v-for="v in vaultShown" :key="v.id" kind="design" :accent="accent"
+              :title="v.title" :subtitle="(v.refPrice != null ? 'ref. $' + v.refPrice.toFixed(2) + ' · ' : '') + v.deco" :photo="v.photo" :letter="v.letter"
+              :badge="vaultReason(v)" :disabled-reason="vaultReason(v)"
+              :committed="committedIds.has(v.id)" :on-add="() => addVaultItem(v)"
+              :on-edit="() => {}" :on-remove="() => {}" />
+          </div>
+        </div>
+      </template>
       <div v-if="subtab === 'designs'" class="wx-step3-products-5">
         <SavedAssetCard v-for="d in WIZARD_SAVED_DESIGNS" :key="d.id" kind="design" :accent="accent"
           :title="d.title" :subtitle="d.block || `${d.sport} · ${d.category}`" :photo="d.photo"
@@ -172,7 +201,10 @@
 import { WIZARD_SAVED_DESIGNS, WIZARD_SAVED_CARTS } from "./wizard-shared.js";
 import { defaultPricing } from "../product-config/product-photos.js";
 import { defaultApplicationSizes } from "../product-config/application-sizes.js";
-import { IconPlus, IconX, IconTrash } from "../icons.js";
+import { IconPlus, IconX, IconTrash, IconCheck } from "../icons.js";
+import { INTEGRATION } from "../integration.js";
+import { MARUCCI_CATALOG } from "../products/marucci-catalog.js";
+import { vaultSearch } from "../vault/vault-shared.js";
 import StepHeader from "./StepHeader.vue";
 import WizardPanel from "./WizardPanel.vue";
 import SavedAssetCard from "./SavedAssetCard.vue";
@@ -188,7 +220,7 @@ import CustReviewStep from "../customizer/CustReviewStep.vue";
 export default {
   name: "WxStep3Products",
   components: {
-    IconPlus, IconX, IconTrash, StepHeader, WizardPanel, SavedAssetCard, EditProductModal,
+    IconPlus, IconX, IconTrash, IconCheck, StepHeader, WizardPanel, SavedAssetCard, EditProductModal,
     ConfirmSizesModal, Modal, Toast, CustSportPickerStep, CustProductPickerStep, CustBuilderStep, CustReviewStep,
   },
   props: { data: Object, set: Function, accent: {} },
@@ -207,12 +239,22 @@ export default {
       custWizStep: 0,   // 0=sport 1=products 2=builder 3=review
       custSport: null,
       custProduct: null,
-      WIZARD_SAVED_DESIGNS, WIZARD_SAVED_CARTS,
-      TABS: [
-        { k: "designs", l: "Saved Designs" },
-        { k: "carts", l: "Saved Carts" },
-        { k: "custom", l: "Customize" },
-      ],
+      vaultQ: "",
+      WIZARD_SAVED_DESIGNS, WIZARD_SAVED_CARTS, MARUCCI_CATALOG,
+      INT: INTEGRATION.on,
+      TABS: INTEGRATION.on
+        ? [
+          { k: "mcatalog", l: "Marucci Catalog", isNew: true },
+          { k: "vault", l: "Product Vault", isNew: true },
+          { k: "designs", l: "Saved Designs" },
+          { k: "carts", l: "Saved Carts" },
+          { k: "custom", l: "Customize" },
+        ]
+        : [
+          { k: "designs", l: "Saved Designs" },
+          { k: "carts", l: "Saved Carts" },
+          { k: "custom", l: "Customize" },
+        ],
     };
   },
   computed: {
@@ -225,6 +267,8 @@ export default {
     curated() {
       return this.data.curatedProducts || [];
     },
+    vaultItems() { return (typeof window !== "undefined" && window.__vaultItems) || []; },
+    vaultShown() { return vaultSearch(this.vaultItems, this.vaultQ); },
     committedIds() {
       return new Set(this.curated.map((c) => c.srcId).filter(Boolean));
     },
@@ -238,6 +282,18 @@ export default {
   methods: {
     setAssign(cardId, ids) {
       this.set({ rosterAssignments: { ...this.assignments, [cardId]: ids } });
+    },
+    addVaultItem(v) {
+      this.beginAdd([{ id: "wv-" + v.id, srcId: v.id, title: v.title, style: v.source + " · from Product Vault", srcKind: "vault", photo: v.photo, letter: v.letter, brand: v.brand, source: v.source, category: v.category, stock: "in", deco: "approved", decoratable: true }]);
+    },
+    addCatalogItem(c) {
+      this.beginAdd([{ id: "wm-" + c.id, srcId: c.id, title: c.title, sku: c.sku, style: c.sku + " · blank — supplier cost " + c.cost, photo: c.photo, letter: c.letter, brand: c.sku.startsWith("V") ? "Victus" : "Marucci", source: "Marucci stock", category: c.cat, stock: c.oos ? "out" : "in", deco: "none", decoratable: c.dec }]);
+    },
+    vaultReason(v) {
+      // `store`/`storeProxy` are not in scope here in the original either —
+      // the typeof guards always fall through to the default entitlement list.
+      const entitled = ((typeof store !== "undefined" && store) || (typeof storeProxy !== "undefined" && storeProxy) || {}).entitledBrands || ["Marucci", "Victus", "Prolook"];
+      return v.discontinued ? "SKU discontinued" : !entitled.includes(v.brand) ? "Not entitled to " + v.brand : null;
     },
     openCustomizer() {
       this.customizerOpen = true; this.custWizStep = 0; this.custSport = null; this.custProduct = null;

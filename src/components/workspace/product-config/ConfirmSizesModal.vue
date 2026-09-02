@@ -30,7 +30,7 @@
       </div>
 
       <div :style="{ maxHeight: rich ? '64vh' : 'none', overflowY: rich ? 'auto' : 'visible', margin: rich ? '0 -2px' : 0, paddingRight: rich ? '4px' : 0 }">
-        <ModalConfigSections v-if="rich" :config="productConfig" :on-change="onConfigChange" :store="store" :allow-roster-assign="allowRosterAssign" />
+        <ModalConfigSections v-if="rich" :config="productConfig" :on-change="onConfigChange" :store="store" :allow-roster-assign="allowRosterAssign" :product="product" />
         <div :style="{ marginTop: rich ? '16px' : 0 }" class="wx-edit-product-modal-12">
           <div class="wx-group-card-6">Confirm Application Sizes</div>
           <!-- Column headers -->

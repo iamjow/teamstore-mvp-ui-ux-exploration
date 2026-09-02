@@ -14,7 +14,7 @@
         <span :style="{ border: `1.5px solid ${accent}`, color: accent, borderRadius: '999px' }" class="wx-create-form-6">Step {{ step + 1 }} of {{ STEPS.length }}</span>
       </div>
 
-      <WizardStepper :current="step" :max-reached="maxReached" :on-jump="goTo" :accent="accent" :steps="STEPS" />
+      <WizardStepper :current="step" :max-reached="maxReached" :on-jump="goTo" :accent="accent" :steps="STEPS" :pre-done="data._fromVault ? ['products'] : []" />
     </div>
 
     <!-- Centered, shadowed workspace container -->
@@ -74,7 +74,9 @@ export default {
     return {
       data: buildWizardData(this.presetData),
       step: 0,
-      maxReached: 0,
+      // Vault launches (integrated fork) arrive with Step 2 already complete —
+      // reachable + review-optional. Standard presets never carry _fromVault.
+      maxReached: this.presetData && this.presetData._fromVault ? 1 : 0,
       errors: {},
     };
   },

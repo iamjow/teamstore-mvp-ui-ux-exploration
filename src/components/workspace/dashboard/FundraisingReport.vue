@@ -4,7 +4,7 @@
     <div :style="{ border: `1px solid ${REP_LINE}`, borderRadius: '12px' }" class="wx-fundraising-report-2">
       <!-- internal header block -->
       <div class="wx-fundraising-report-3">
-        <div :style="{ color: REP_INK }" class="wx-fundraising-report-4">Fundraising Report</div>
+        <div :style="{ color: REP_INK }" :class="INT ? 'wx-fundraising-report-15' : 'wx-fundraising-report-4'">Fundraising Report</div>
         <div class="wx-cross-store-pending-5">
           <div ref="picker" class="wx-store-switcher-1">
             <button @click="pickerOpen = !pickerOpen" :style="{ border: `1.5px solid ${pickerOpen ? FR_GREEN : '#d4d4d8'}`, borderRadius: '8px', color: REP_INK }" class="wx-fundraising-report-5">
@@ -59,6 +59,7 @@
 import { REP_INK, REP_MUTED, REP_LINE, FR_GREEN, frMoney, frShortDate } from "./rep-shared.js";
 import { IconCalendar, IconChevron, IconDownload } from "../icons.js";
 import FundraisingReportSettingsModal from "./FundraisingReportSettingsModal.vue";
+import { INTEGRATION } from "../integration.js";
 
 export default {
   name: "WxFundraisingReport",
@@ -68,6 +69,7 @@ export default {
     const defStart = new Date(this.store?.storeOpenStart || "2026-02-03");
     const defEnd = new Date(this.store?.storeOpenEnd || "2026-07-06");
     return {
+      INT: INTEGRATION.on,
       range: { start: defStart, end: defEnd },
       pickerOpen: false,
       settingsOpen: false,

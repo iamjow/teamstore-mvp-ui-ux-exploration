@@ -5,6 +5,435 @@ All notable changes to the Team Store MVP are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.23.3] — 2026-08-24
+
+Demo deployment to Netlify: https://team-store-mvp-demo.netlify.app
+Deployment-only changes (no UI/logic touched): vite.config.js gained
+`build.rollupOptions.input` for the five entry pages (Vite otherwise builds
+only index.html); the npm `build` script copies the runtime-referenced
+folders (assets/, storefront-assets/, styles/, _ds/) into dist/ since their
+URLs are constructed at runtime and invisible to the bundler; netlify.toml
+added (build command `npm run build`, publish `dist`). No router → no SPA
+redirect needed; the five pages are real files, so deep URLs and refreshes
+work natively. Verified live: all five pages 200 with their correct hashed
+bundles, runtime images, fonts, and copied stylesheets all resolving.
+
+## [1.23.2] — 2026-08-24
+
+Housekeeping: the verification kit's loose root files moved into
+`_reference/` (workspace-app.jsx, workspace-app-integrated.jsx,
+storefront-app.jsx, landing-app.html, documentation-app.html, support.js)
+with a README explaining the folder. The five parity harnesses were
+repointed; the two .html references' head links adjusted (`../styles`,
+`../_ds`) so they still render when opened directly — the compared regions
+stay byte-verbatim. All suites re-verified green (895/895) and every page
+smoke-tested. The project root now holds only the live app.
+
+## [1.23.1] — 2026-08-20
+
+Shared-component review across Workspace and Storefront. Same-purpose pairs
+(Button/SFButton, TextField/SFInput, SelectField/SFSelect,
+SettingsToggle/SFToggle, Modal/SFModalShell, Toast/SFToast, the status
+pills, steppers, badges) stay separate by design — the originals forked them
+deliberately (admin tool vs retail personality) with differing APIs, states,
+and styling, so consolidation would change one surface's behavior.
+
+The one true duplication was consolidated: the icon layer.
+
+### Changed
+
+- `src/components/shared/icons.js` — the Icon factory, 53 glyphs,
+  ProlookLogo, and TeamCrest, which were verbatim-identical in both original
+  apps (workspace asset 1 / storefront asset 0; the sole difference anywhere
+  was a trailing comma). `workspace/icons.js` and `storefront/sf-icons.js`
+  re-export the shared set and keep only their app-specific extras
+  (workspace: IconColumns/IconCalendar/IconBarGraphBox/IconBankInbox +
+  CUSTOMIZER_BRANDS/brand utils; storefront: SFIcon + its 9 nav icons), so
+  every existing import path is unchanged. ~380 duplicate lines removed.
+  All five parity suites re-verified green (895/895) — rendered markup is
+  byte-equal to before.
+
+## [1.23.0] — 2026-08-20
+
+Standard page names. The legacy prototype-host filenames are gone — this is
+a deliberate, user-requested URL change (the one intentional behavior change
+since the conversion; everything else remains verbatim):
+
+| old | new |
+|---|---|
+| Team Stores Landing.dc.html | index.html (merged — same app) |
+| Team Stores Workspace.dc.html | workspace.html |
+| Team Stores Workspace - Third Party Integration.dc.html | workspace-integrated.html |
+| Team Store Storefront.dc.html | storefront.html |
+| Documentation.dc.html | documentation.html |
+
+### Changed
+
+- All hardcoded cross-page links updated in both workspace apps (goLanding →
+  index.html), StoreWorkspaceBar (Preview Store → storefront.html), and the
+  landing (Enter Team Stores → workspace.html; footer storefront link).
+- vite.config.js dep-scanner entries updated to the new names.
+- tests/parity-landing.mjs maps the original footer href to the new URL
+  (documented as the deliberate divergence); all five suites re-verified
+  green (895/895) and every page smoke-tested against its correct entry.
+
+## [1.22.2] — 2026-08-20
+
+Housekeeping: removed the duplicate clean-named entry pages
+(`workspace.html`, `workspace-integrated.html`, `storefront.html`) — cutover
+scaffolding that served the identical Vue apps as the `.dc.html` pages, which
+are the canonical URLs every cross-page link targets. Each app now has
+exactly one entry page (the landing keeps `index.html` as the dev-server
+root). vite.config.js's dep-scanner entries updated to the `.dc.html` names.
+All six pages smoke-tested 200 after removal.
+
+## [1.22.1] — 2026-08-20
+
+Housekeeping: removed files verified unused by any page, import, stylesheet,
+asset URL, or test (the removal audit's Tier A, ~146 MB): `uploads/` (design
+screenshots + old static snapshot exports), `dist/` (stale pre-conversion
+landing build), `screenshots/` + the root screenshot, `assets/fig-icons/`
+(orphaned Figma icon helper — the last JSX outside the parity references),
+and the `_ds` tooling metadata (`_ds_bundle.js`, `_ds_manifest.json`,
+`_adherence.oxlintrc.json`, `readme.md` — the DS fonts/CSS the pages link
+are untouched). All five parity suites (895 cases) and a full page/asset
+smoke test re-verified green after deletion. Everything removed except
+`dist/` remains recoverable from git history.
+
+## [1.22.0] — 2026-08-20
+
+Storefront converted to Vue — the last React app in the project.
+`Team Store Storefront.dc.html` (storefront-app.jsx, ~3,100 lines, assets
+0–15: the consumer-facing Grizzlies team store) now mounts a Vue app.
+110/110 parity cases pass. **Every page in the project now runs on Vue**;
+the React .jsx files remain only as parity-harness reference sources.
+
+### Added
+
+- `src/components/storefront/` (67 files) — sf-icons.js (61 icons +
+  ProlookLogo/TeamCrest), sf-shared.js (SF tokens), sf-data.js (catalog,
+  roster + number write-back helpers, addresses, cards, order history,
+  viewer-role pricing — verbatim), SFStoreProvider.vue (the React context
+  store as provide/inject: the provider's reactive instance is "sfStore",
+  same value shape and call signatures), the atoms
+  (SFGlobalStyle/Badge/Status/Price/ProductImg/SectionTitle/Crest/Button),
+  chrome (mobile/desktop headers, bottom nav, menu drawer, search, size
+  grid, qty, toast), cards + filter drawer, onboarding
+  (invite/create/signin/success), home + collection, PDP + multi-player
+  bundle configurator (roster collision checks + write-back carried), cart,
+  checkout (risk-tiered Team Access gate, Epic D) + confirmation + guest
+  account offer, account/orders/order-detail/cancellation, and the screen
+  shell (non-keyed screen switching preserves React's keep-mounted
+  semantics across same-screen param changes).
+- `src/pages/storefront/SFApp.vue` — root app; useViewportMode becomes
+  data + a resize listener.
+- Entries: `storefront.html` + `src/storefront-main.js`;
+  `Team Store Storefront.dc.html` cut over (helmet + `ts-storefront` class +
+  bundler thumbnail preserved).
+- `tests/parity-storefront.mjs` — 110 cases: both sides render against the
+  SAME fixture store (React SFStoreContext.Provider vs Vue provide) across
+  every screen, viewer role (parent/player/fan), mode (mobile/desktop),
+  window state, checkout step, and order state, plus the real-provider
+  SFApp root case.
+
+### Notes
+
+- SFGlobalStyle's CSS renders via a render-function `innerHTML` — template
+  interpolation would HTML-escape the quoted font names (invalid CSS in a
+  real `<style>` tag).
+- SFRail's React.Children.map wrapper becomes a render-function component
+  that flattens v-for fragments before wrapping each child.
+- SFCheckout's `leftCol` element var becomes SFCheckoutLeftCol with ALL
+  state owned by SFCheckout (so viewport switches don't reset it, matching
+  React).
+- SFConfirm's render-time `resetTo("home")` guard becomes created() + v-if;
+  SFCancelModal's dead `reasonOpen` useState is carried as inert data.
+
+## [1.21.0] — 2026-08-20
+
+Landing page verified and cut over to Vue. `Team Stores Landing.dc.html`
+now mounts the same Vue app as `index.html` (TeamStoresLanding.vue, converted
+at 1.4.0). 12/12 parity cases pass against the original DC-runtime page.
+
+### Added
+
+- `tests/parity-landing.mjs` — ports the DCLogic controller's renderVals()
+  verbatim and expands the original markup (sc-if / sc-for / bindings,
+  event props and style-hover/style-focus consumed) exactly as the runtime
+  rendered it, across 12 states: signed-in/out, preview off, welcome modal
+  (single + multi brand), and every auth-modal step (intro / choose /
+  no-entitlements / creds hidden+shown / success).
+- `landing-app.html` — the original page preserved verbatim as the parity
+  reference.
+
+### Fixed
+
+- TeamStoresLanding.vue wrapped the page and the two modal overlays in a
+  root `<div>` the original never rendered (found by the new harness) —
+  now a multi-root template matching the original's top-level siblings
+  exactly. No visual or behavioral effect (the wrapper was unstyled), but
+  markup parity is now exact.
+
+## [1.20.0] — 2026-08-20
+
+Documentation page converted to Vue. `Documentation.dc.html` (the standalone
+Team Stores docs/spec site — never linked from the apps, opened directly by
+URL) now mounts a Vue page instead of the DC-runtime inline controller.
+9/9 parity cases pass. No in-app trigger was added — the page stays
+standalone, exactly as before.
+
+### Added
+
+- `src/pages/Documentation.vue` — the nine spec sections carried verbatim
+  from the original markup (extracted programmatically, not retyped); the
+  `page` state and `nav()` active-style helper port the inline `DCLogic`
+  controller 1:1 (`sc-if` blocks → `v-if` on each section's root div; the
+  numeric `borderRadius: 8` becomes `"8px"` per the px convention).
+- `src/documentation-main.js` entry; `Documentation.dc.html` cut over to it,
+  keeping the `ts-docs` html class and the original helmet stylesheets
+  (_ds fonts/colors/typography tokens + styles/main.css).
+- `documentation-app.html` — the original page preserved verbatim as the
+  parity reference, mirroring how workspace-app.jsx is kept.
+- `tests/parity-documentation.mjs` — emulates the DC runtime's output
+  (sc-if conditional inclusion, React-serialized nav styles, no event
+  attributes) and compares normalized DOM against the Vue SSR render for
+  every one of the nine page states.
+
+## [1.19.0] — 2026-08-20
+
+Workspace React → Vue conversion, phase 13 of 13 — THE CUTOVER. The App root
+state machine (asset 28b), the seed-store data layer, and the full
+third-party-integration fork are converted; both workspace pages now mount
+the Vue apps. 379/379 standard parity cases and 385/385 integrated parity
+cases pass. The 13-phase conversion is complete — workspace-app.jsx and
+workspace-app-integrated.jsx are no longer referenced by any page.
+
+### Added
+
+- `src/pages/workspace/WorkspaceApp.vue` — the App root: screen state
+  machine, guarded nav, store/league state, onboarding-tour wiring, SSO
+  welcome, and the `__openMyCarts`/`__openSavedDesigns`/`__openTmPortal`
+  window bridges (the no-deps React effect maps to mounted() + updated()).
+- `src/pages/workspace/workspace-seeds.js` — WORKSPACE_CONFIG, makePrefill,
+  makeSeedStores/makeSeededStores/makeArchivedStores, makeSampleLeagues, and
+  the user-template localStorage persistence, verbatim.
+- Vue entries: `workspace.html` + `src/workspace-main.js` (imports
+  workspace-globals.js first so `window.__prodCats` seeds at startup).
+- **Third-party integration fork**: `src/components/workspace/integration.js`
+  (module flag; the integrated entry flips it before anything mounts),
+  `vault/` folder (vault-shared.js with the `window.__vaultItems` seed +
+  vaultSearch, PlatformVaultBody/Page/Overlay, VaultRowMenu, VaultModalShell),
+  `products/marucci-catalog.js`, AddChannelsView + MarucciCatalogView
+  (window-exported but unreferenced in the original — converted for
+  completeness), `WorkspaceAppIntegrated.vue` + `workspace-seeds-integrated.js`
+  (Lincoln High Marucci seller-of-record store, seller/entitledBrands on every
+  store, Marucci/Victus product mixes), and entries
+  `workspace-integrated.html` + `src/workspace-integrated-main.js`
+  (integration-enable.js is the first import so module-scope seeds run in
+  integrated mode).
+- `tests/parity-workspace-integrated.mjs` — second parity harness extracting
+  from workspace-app-integrated.jsx with the flag ON: the full 379-case
+  battery re-verified against the fork plus 6 vault/intake cases (385 total).
+
+### Changed
+
+- **Cutover**: `Team Stores Workspace.dc.html` and
+  `Team Stores Workspace - Third Party Integration.dc.html` now mount the Vue
+  apps (`/src/workspace-main.js` / `/src/workspace-integrated-main.js`)
+  instead of the DC-runtime React mount — implemented identically in both
+  files per the project rule. Helmet (fonts + styles/main.css), the
+  `ts-workspace` html class, and the bundler thumbnail are preserved.
+- ~26 shared components gained integration-flag branches carrying the fork's
+  real divergences: TeamStoresHeader (PRODUCT VAULT tab), ProductsListV2
+  (multi-source columns/facets, Save to Vault, compact facet pills),
+  pte-shared (isMultiSourceStore/pteSourceBadge/pteRestricted), ProductsTab
+  (`window.__vaultDeployTarget` per-render registration, Marucci batch-brand
+  default), Step3Products + AddProductsPage (Marucci Catalog + Product Vault
+  intake tabs, vault-launch banner), CreateForm/WizardStepper/form-shared
+  (`_fromVault` pre-completed Step 2), ConfigureProduct/ModalConfigSections
+  (made-to-order notice gated on pteRestricted), ProductImagesView (Save to
+  Product Vault), CatalogPolicySection copy, PendingOrdersList type chips,
+  orders toolbar/table/drawer + Panel/RepPanel/StoreList/OverviewDashboard/
+  Dashboard/FundraisingReport/TeamManagerMapping class-and-style variants,
+  ControlDropdown/DateRangeControl icon-led buttons.
+- The parity harness re-seeds `Math.random` identically before each side's
+  render so seed-store revenue fallbacks match.
+- vite.config.js optimizeDeps entries now include both workspace entries.
+
+### Notes
+
+- The integrated fork is one Vue codebase behind a runtime flag, not a second
+  copy: fork-only markup differences (including real CSS-class divergences
+  like wx-panel-3/6 and the wider order drawer) branch on `INTEGRATION.on`,
+  which each entry sets before mount.
+- Accepted no-op divergences (documented in NOTES-vue-conversion.md):
+  StoreWorkspaceBar keeps the standard build's dead menu listener in both
+  modes; buildWizardData always emits `_fromVault: false` on the standard
+  build; WizardStepper's `preDone` badge logic is present but inert with the
+  default `[]`.
+
+## [1.18.0] — 2026-08-20
+
+Workspace React → Vue conversion, phase 12 of 13: the Kickoff Checklist
+(asset 27) and the asset-28a account/settings surfaces — My Account profile,
+the Welcome SSO modal, Workspace Settings (Emails + Product Categories), and
+the Team Manager Portal. 378/378 parity cases pass (19 new). Only the App
+root (28b) remains. The running workspace app remains unchanged.
+
+### Added
+
+- `src/components/workspace/checklist/` — checklist-shared.js
+  (CHECKLIST_STEPS, accents, deriveDone, localStorage persistence),
+  StepCircle, StepRow, ChecklistLauncher, ChecklistCard, OnboardingChecklist
+  (controller listening to the same tour:* CustomEvents the old tour used).
+- `src/pages/workspace/AccountProfile.vue` (+ ACCOUNT_PROFILE/ACCOUNT_BRANDS
+  named exports) with `settings/ProfileReadField.vue`;
+  `modals/WelcomeSSOModal.vue` (brandGlyph expanded per call site).
+- `src/components/workspace/settings/` — EmailsSection (+SYSTEM_EMAILS,
+  window.__sysEmailState bridge), CategoriesSection (window.__prodCats
+  bridge), and workspace-globals.js (module-scope __prodCats seeding, matching
+  the React asset-28 module; the phase-13 app entry imports it).
+- `src/pages/workspace/WorkspaceSettings.vue` + `TeamManagerPortal.vue`.
+
+### Notes
+
+- New finding (mustache-hazard family): a string literal containing `}}`
+  (e.g. "{{placeholders}}") cannot sit inside a template interpolation — it
+  lives in a data property instead.
+- ProfileReadField's bare `dropdown`/`mono`/`required` attrs needed
+  `type: Boolean` (the recurring bare-attribute rule).
+- ChecklistCard's header carries the original's hardcoded rgb() gradient that
+  overrides the accent-gradient entry in its style spread — the winning value
+  is carried; StepRow's duplicate `gap` key likewise carries the later value.
+
+## [1.17.0] — 2026-08-20
+
+Workspace React → Vue conversion, phase 11 of 13: My Carts (asset 24) and
+Saved Designs (asset 25) — the "Add From Cart" / "Add Saved Design" pickers.
+359/359 parity cases pass (18 new). The running workspace app remains
+unchanged.
+
+### Added
+
+- `src/components/workspace/carts/` — TeamBadge, TeamStoreSelect
+  (floating-label store picker), AddCartToStoreModal, CartRow.
+- `src/components/workspace/designs/` — JerseyFront/JerseyBack/
+  ShortsFront/ShortsBack (unused SVG placeholders, converted for
+  completeness), InlineDropdown, DesignField (element values via default
+  slot), DesignActionButton (icon slot), AddDesignToStoreModal, DesignRow.
+- `src/pages/workspace/MyCarts.vue` + `SavedDesigns.vue` (SAVED_DESIGNS is a
+  named export for the phase-13 wiring).
+
+### Notes
+
+- Preserved as-is: MyCarts' unused `tab` state; SavedDesigns' `sort`/`filter`
+  dropdowns that are never applied to the list, and its unused
+  `storeTeamName` prop. DesignActionButton's unused `base` style const is
+  not carried.
+
+## [1.16.0] — 2026-08-20
+
+Workspace React → Vue conversion, phase 10 of 13: the full Orders tab (asset
+22 — tables, toolbars, detail drawer, pending containers, submit flow, demo
+dataset), the deferred cross-store orders half of asset 13, and the Dashboard
+shell + ManageStoreWorkspace + AddProductChoices/AddProductModal that were
+waiting on OrdersTabV2. 341/341 parity cases pass (64 new). The running
+workspace app remains unchanged.
+
+### Added
+
+- `src/components/workspace/orders/` (joins StoreTag + status-styles.js) —
+  order-photos.js, orders-shared.js (sort/filter option lists + helpers),
+  orders-columns.js (column defs as h()-vnode renderers + the RenderCell
+  functional bridge), orders-dataset.js (makeOrdersDataset), cross-store.js
+  (buildCrossStoreOrders), and SFCs: StatusBadge (+STATUS_DEFINITIONS),
+  DueDateCell, JerseyMini, ShortsMini, BackpackMini, OrderThumb,
+  ProductThumbPair, ProductCell, SegmentedControl, OrderSubTabs,
+  OrdersSearchBar, ControlDropdown, DateRangeControl, ColumnOrganizer,
+  AllOrdersToolbar, AllOrdersRichTable, AllOrdersBulkBar, AllOrdersPager,
+  AllOrdersExperience (CSV export incl.), OrdersTable, OrdersRow, ReorderBadge,
+  OrderTypeBadge, BlueLink, AllOrdersList, MinQuantityRing, PendingOrdersList,
+  SummaryLine, SubmitOrderModal (+SUBMIT_UNIT_PRICE), the drawer cluster
+  (OrderDetailDrawer, DrawerHeader/Crumbs/OrderView/Body/Actions,
+  OrderSummaryCell, OrderViewItemStatus/Row, BigJersey, MetaRow,
+  ProgressStepper, DeliveryBlock, RepBlock, PricingBlock), OrdersEmpty,
+  OrdersTabV2, OrdersOverviewToolbar, CrossStorePending.
+- `src/pages/workspace/OrdersOverview.vue` — cross-store Orders drill-down,
+  `src/pages/workspace/Dashboard.vue` — the per-store dashboard shell (lifted
+  org state, tab badges, launch modals, embedded + legacy layouts), and
+  `src/pages/workspace/ManageStoreWorkspace.vue` (v-bind="$props" mirrors the
+  React {...props} spread).
+- `src/components/workspace/products/AddProductChoices.vue` +
+  `AddProductModal.vue` (asset 19 leftovers).
+- `src/components/workspace/settings/` — SectionSideNav, StoreSettingsNav,
+  CatalogPolicySection (asset-28 leaves pulled forward; phase 12's
+  WorkspaceSettings imports SectionSideNav).
+
+### Notes
+
+- React column-def `render(o, store)` element functions become h()-vnode
+  functions consumed through a tiny functional `RenderCell` component — the
+  column arrays stay plain data.
+- Dead code documented, not carried: OrdersOverview's unused
+  `matches`/`filteredAll`/`noData` locals; OrdersOverviewToolbar's `btn` and
+  SubmitOrderModal's `subLabel` style consts; CatalogPolicySection's `card`
+  const. Declared-unused props kept: ProductThumbPair's `store`/`variant`,
+  BigJersey's `variant`.
+- With this phase every asset except 24, 25, 27, 28a and the App root (28b)
+  is converted.
+
+## [1.15.0] — 2026-08-19
+
+Workspace React → Vue conversion, phase 9 of 13: the products flow (asset
+20), the bundle system (asset 21), asset 19's ProductsTab view router, and
+the asset-28 PTE table/views pulled forward (ProductsListV2,
+BatchDecorateView, ProductImagesView, ProductImageEditor, PteThumb,
+ProductDeleteModal, isMultiSourceStore + the pte-* helper set). 277/277
+parity cases pass (58 new). The running workspace app remains unchanged.
+
+### Added
+
+- `src/components/workspace/products/` — products-shared.js (PRODUCTS_GRID),
+  pte-shared.js (PTE_C tokens, pteMeta/pteLockState/ptePriceText/…,
+  isMultiSourceStore), bundle-shared.js (bundle pricing math), ie-shared.js
+  (Image Editor fonts/views/colorway/zone helpers), and SFCs:
+  ProductStatusBadge, ConfigureProduct, ProductsList, TeamsCell, ProductCard,
+  KebabMenu, EditProductDrawer, DraftDocIcon, GlobeIcon, SuccessBanner,
+  UnpublishWarningModal, BundleStackIcon, ProductMiniThumb, SettingPill,
+  PickerCard, SelectedChip, BundleLockChip, BundlePriceSettings,
+  BundleOptions, BundlePricingInsights, CreateBundleSection,
+  SelectProductsModal, BundleThumbCollage, BundleEditBody, BulkInfoDot,
+  BulkProfitField (+formatMoneyDisplay), BulkPricingModal, CircleDollarIcon,
+  PteThumb, ProductDeleteModal, ProductsListV2, BatchDecorateView,
+  ProductImagesView, ProductImageEditor, ProductsTab.
+- `src/components/workspace/SubNavChips.vue` + `CountBadge.vue` — asset-22
+  chrome leaves pulled forward (the Products/Orders/Settings tab pills);
+  phase 10 imports them.
+
+### Changed
+
+- `settings/TMAccessSection.vue` — `seedTmInvites` is now a named export
+  (pteHasActiveTM reads the same invite store).
+- Harness: the piecemeal asset-20/21 leaf slices were replaced by the full
+  asset 20+21 range, plus new slices for ProductsTab, SubNavChips, and the
+  PTE region.
+
+### Notes
+
+- New conversion findings: React-element `product.thumbnail` values become
+  plain `{photo, alt}` descriptors rendered via CatalogPhoto at consumer
+  sites; CSS keyframes for mounted-only `<style>` injection must live in a
+  data property (a template literal inside `{{ }}` dies on the CSS's own
+  `}}`); vendor-prefixed style keys need the literal `"-webkit-…"` form
+  (camelCase drops the leading dash in Vue SSR).
+- Dead code documented, not carried: ProductsTab's unreachable final
+  empty-state block and unused `showAdd`/`handleChoice`/`pteStagePending`;
+  ProductCard's `settingColor`; ProductsListV2's `pillStyle`/`cntStyle`;
+  ProductImageEditor's `imgStyle`/`sectionLabel`.
+- Still deferred to phase 10: Dashboard shell, ManageStoreWorkspace,
+  AddProductChoices/AddProductModal (need OrdersTabV2 from asset 22).
+  CatalogPolicySection (asset 28) stays with phase 12.
+
 ## [1.14.0] — 2026-08-19
 
 Workspace React → Vue conversion, phase 8b of 13: the rest of asset 19 — the
